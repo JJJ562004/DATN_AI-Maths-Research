@@ -209,3 +209,6 @@ __marimo__/
 #custom
 *.pkl
 credentials.json
+
+#word-temp-file that start with ~$ and end with .docx
+~$*.docx
