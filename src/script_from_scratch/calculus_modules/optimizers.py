@@ -1,6 +1,24 @@
 import numpy as np
 
 #Hàm tối ưu
+
+class GradientDescent:
+    """  Gradient Descent (GD) - Độ dốc
+        Công thức cập nhật: θ = θ - lr * ∇θ
+        lr: learning rate (tốc độ học)
+        ∇θ: gradient của hàm mất mát theo tham số θ, cũng là trọng số cần cập nhật          
+    """
+    def __init__(self, tocdohoc=0.01):
+        self.tocdohoc = tocdohoc
+
+    def cap_nhat(self, thamso, grads):
+        """ Cập nhật các tham số dựa trên gradient
+        thamso: dict chứa các tham số cần cập nhật (ví dụ: {'W1': W1, 'b1': b1, ...})
+        grads: dict chứa các gradient tương ứng với các tham số (ví dụ: {'W1': dW1, 'b1': db1, ...})
+        """
+        for key in thamso.keys():
+            thamso[key] -= self.tocdohoc * grads[key]
+
 class SGD:
     """  Stochastic Gradient Descent (SGD) - Độ dốc ngẫu nhiên
         Công thức cập nhật: θ = θ - lr * ∇θ
@@ -13,7 +31,7 @@ class SGD:
     def cap_nhat(self, thamso, grads):
         """ Cập nhật các tham số dựa trên gradient
         thamso: dict chứa các tham số cần cập nhật (ví dụ: {'W1': W1, 'b1': b1, ...})
-        grads: dict chứa các gradient tương ứng với các tham số (ví dụ: {'W
+        grads: dict chứa các gradient tương ứng với các tham số (ví dụ: {'W1': dW1, 'b1': db1, ...})
         """
         for key in thamso.keys():
             thamso[key] -= self.tocdohoc * grads[key]
@@ -44,4 +62,5 @@ class SGDMomentum:
             if key not in self.vantoc:
                 self.vantoc[key] = np.zeros_like(thamso[key])  #khởi tạo vận tốc nếu chưa có
             self.vantoc[key] = self.lucquantinh * self.vantoc[key] + self.tocdohoc * grads[key]
-            thamso[key] += self.vantoc[key]
+            thamso[key] -= self.vantoc[key]
+        

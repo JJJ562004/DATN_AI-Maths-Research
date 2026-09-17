@@ -50,9 +50,9 @@ def compute_numerical_gradient(f, x, h=1e-5):
     h: Bước nhỏ để tính sai phân hữu hạn.
     """
     grad = np.zeros_like(x)
-    it = np.nditer(x, flags=['multi_index'], op_flags=['readwrite'])
-    while not it.finished:
-        idx = it.multi_index
+    vong_lap = np.nditer(x, flags=['multi_index'], op_flags=['readwrite'])
+    while not vong_lap.finished:
+        idx = vong_lap.multi_index
         giatricu = x[idx]
         x[idx] = giatricu + h
         fx_cong = f(x)
@@ -60,5 +60,5 @@ def compute_numerical_gradient(f, x, h=1e-5):
         fx_tru = f(x)
         x[idx] = giatricu
         grad[idx] = (fx_cong - fx_tru) / (2 * h)
-        it.iternext()
+        vong_lap.iternext()
     return grad
