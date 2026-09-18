@@ -40,8 +40,8 @@ class MSELoss:
         return 2 * (y_pred - y_true) / y_true.size
 
 
-#Kiểm tra Gradient
-def compute_numerical_gradient(f, x, h=1e-5):
+#Kiểm tra đạo hàm Gradient trong công thức huấn luyện xem công thức huấn luyện có đúng hay không 
+def tinh_gradient_theo_so_hoc(f, x, h=1e-5):
     """
     Tính gradient số học của hàm f tại điểm x bằng phương pháp sai phân hữu hạn.
     df/dx ≈ (f(x + h) - f(x - h)) / (2 * h)
