@@ -12,7 +12,7 @@ import optimizers as my_opt
 st.set_page_config(page_title="Kiểm tra thư viện Giải Tích và Hàm Tối Ưu", layout="wide")
 st.title("Trực quan kiểm tra Giải Tích và Hàm Tối Ưu")
 
-tab1, tab2 = st.tabs(["1. Giải Tích (Calculus)"], ["2. Hàm Tối Ưu (Optimizers)"])
+tab1, tab2 = st.tabs(["1. Giải Tích (Calculus)", "2. Hàm Tối Ưu (Optimizers)"])
 
 def xuat_ket_qua_so_sanh(ten, my_ket_qua, chuan_ket_qua, khop):
     st.subheader(ten)
@@ -115,7 +115,5 @@ with tab2:
         v_mom_mongdoi = lucquantinh * v_mom_mongdoi + lr*grads["W"]
         w_mom_mongdoi['W'] -= v_mom_mongdoi
     
-    xuat_ket_qua_so_sanh("SGD quán tính động lực"), w_my_sgd_mom['W'], w_mom_mongdoi['w'], np.allclose(w_my_sgd_mom['W'], w_mom_mongdoi['W'])
+    xuat_ket_qua_so_sanh("SGD quán tính động lực", w_my_sgd_mom['W'], w_mom_mongdoi['W'], np.allclose(w_my_sgd_mom['W'], w_mom_mongdoi['W']))
     
-if __name__ == "__main__":
-    subprocess.run([sys.executable, "-m", "streamlit", "run", "app.py"])
