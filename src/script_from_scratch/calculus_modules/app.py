@@ -36,10 +36,10 @@ with tab1:
     x_np = np.random.rand(2, 3).astype(np.float32)
     x_torch = torch.tensor(x_np, requires_grad=True)
     
-    st.write("Dữ liệu đầu vào từ thư viện numpy: ")
+    st.write("Dữ liệu đầu vào từ thư viện numpy, X: ")
     st.dataframe(x_np)
     st.divider()
-
+    
     #1.Sigmoid
     my_sig = my_calc.sigmoid(x_np)
     torch_sig = torch.sigmoid(x_torch).detach().numpy()

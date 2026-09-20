@@ -1,4 +1,4 @@
 streamlit
 numpy
 scipy
-torch
+torch==2.1.4+cpu
