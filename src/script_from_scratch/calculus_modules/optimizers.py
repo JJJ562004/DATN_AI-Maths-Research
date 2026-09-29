@@ -2,7 +2,7 @@ import numpy as np
 
 #Hàm tối ưu
 
-class GradientDescent:
+class DodocGradient:
     """  Gradient Descent (GD) - Độ dốc
         Công thức cập nhật: θ = θ - lr * ∇θ
         lr: learning rate (tốc độ học)

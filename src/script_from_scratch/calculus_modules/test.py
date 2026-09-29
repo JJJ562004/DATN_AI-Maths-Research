@@ -67,7 +67,7 @@ def kiem_tra_ham_toi_uu():
     w_my_sgd = {'W': w_bandau['W'].copy()}
     w_torch_sgd = w_bandau['W'].copy()
     
-    gd = my_opt.GradientDescent(tocdohoc=lr)
+    gd = my_opt.DodocGradient(tocdohoc=lr)
     gd.cap_nhat(w_my_gd, grads)
     sgd = my_opt.SGD(tocdohoc=lr)
     sgd.cap_nhat(w_my_sgd, grads)
