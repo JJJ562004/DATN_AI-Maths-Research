@@ -1,4 +1,6 @@
+torch
+torchvision
+scikit-learn
 streamlit
 numpy
 scipy
-torch==2.1.4+cpu

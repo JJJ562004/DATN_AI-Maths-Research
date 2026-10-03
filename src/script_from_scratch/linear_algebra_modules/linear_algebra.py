@@ -76,7 +76,7 @@ class Dai_so_tuyen_tinh:
         if A.ndim == 1:
             return A.copy()
         so_hang, so_cot = A.shape
-        A_T = np.zeros((so_hang, so_cot))
+        A_T = np.zeros((so_cot, so_hang))
         for i in range(so_hang):
             for j in range(so_cot):
                 A_T[j, i] = A[i, j]
@@ -89,17 +89,17 @@ class Dai_so_tuyen_tinh:
             A = A.reshape(1, -1)
         if B.ndim == 1:
             B = B.reshape(-1, 1)
-        m, n = A.reshape
-        n_b, k = B.reshape
+        m, n = A.shape
+        n_b, k = B.shape
         if n != n_b:
             raise ValueError(f"Không thể nhân ma trận ({m}x{n}) với ({n_b}x{k}). Số cột của A phải bằng số hàng của B.")
         C = np.zeros((m, k)) 
         for i in range(m):
             for j in range(k):
-                gtri = 0.0
+                gia_tri = 0.0
                 for l in range(n):
-                    gtri += A[i, j] * B[l, j]
-                C[i, j] = gtri
+                    gia_tri += A[i, l] * B[l, j]
+                C[i, j] = gia_tri
         return C
     @staticmethod
     def tim_dau_vet(A):
@@ -110,7 +110,7 @@ class Dai_so_tuyen_tinh:
         vet = 0.0
         for i in range(A.shape[0]):
             vet += A[i, i]
-        return A
+        return vet
     
     #Module2: Chuẩn, Khoảng cách và độ tương đồng
     @staticmethod
@@ -118,10 +118,10 @@ class Dai_so_tuyen_tinh:
         """Chuẩn Manhattan (chuẩn l1): ||V||_1 = sum(|v_i|), dùng trong Chuẩn hóa L1 tạo mô hình thưa, bỏ các đặc trưng dư thừa
         """
         v = np.asarray(v, float).flatten()
-        gtri = 0.0
+        gia_tri = 0.0
         for x in v:
-            gtri += abs(x)
-        return gtri
+            gia_tri += abs(x)
+        return gia_tri
     
     @staticmethod
     def chuan_l2(v):
@@ -144,13 +144,13 @@ class Dai_so_tuyen_tinh:
             raise ValueError("Không thể tính độ tương đồng Cosine với vector 0")
         return Dai_so_tuyen_tinh.tich_vo_huong(u, v) / (chuan_v*chuan_u)
     
-    #Module3: Khử Guass, Hạng, Định thức và Ma trận nghịch đảo
+    #Module3: Khử Guass, Hạng, Định thức và Ma trận nghịch đảo với tìm cơ sở không gian hạt nhân
     @staticmethod
     def khu_gauss(A, sai_so=1e-10):
-        """Thuật toán khử Gauss biến đổi ma trận về dạng bậc tso_hang rút gọn, dùng trong kiểm tra nghiệm mô hình, sàng lọc dữ liệu"""
+        """Thuật toán khử Gauss biến đổi ma trận về dạng bậc thang rút gọn, dùng trong kiểm tra nghiệm mô hình, sàng lọc dữ liệu"""
         A = np.asanyarray(A, float).copy()
         so_hang, so_cot = A.shape
-        chot_cots = [] #chọn chốt, phần tử trụ
+        ds_chot_cot = [] #chọn chốt, phần tử trụ
         r = 0 # hàng hiện tại
         for c in range(so_cot):
             if r >= so_hang:
@@ -164,8 +164,8 @@ class Dai_so_tuyen_tinh:
                 A[[r, chot_hang]] = A[[chot_hang, r]]
 
             #đưa phần tử trụ về 1
-            chot_gtri = A[r, c]
-            A[r] = A[r] / chot_gtri
+            chot_gia_tri = A[r, c]
+            A[r] = A[r] / chot_gia_tri
             A[r, abs(A[r]) < sai_so] = 0.0
             
             #triệt tiêu các phần tử ở cột c trên tất cả các hàng khác
@@ -174,14 +174,14 @@ class Dai_so_tuyen_tinh:
                     so_tac_dong = A[i, c] #số tác động lên các hàng khác với giá trị này
                     A[i] = A[i] - so_tac_dong*A[r]
                     A[i, abs(A[i]) < sai_so] = 0.0    
-            chot_cots.append(c)
+            ds_chot_cot.append(c)
             r += 1
-        return A, chot_cots
+        return A, ds_chot_cot
     @staticmethod
     def hang_ma_tran(A):
         """Hạng một ma trận, đánh giá và kiểm tra tính đa cộng tuyến (các biến thể hiện đặc trưng phụ thuộc nhau mạnh mẽ)"""
-        _, chot_cots = Dai_so_tuyen_tinh.khu_gauss(A)
-        return len(chot_cots)
+        _, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(A)
+        return len(ds_chot_cot)
     @staticmethod
     def dinh_thuc_ma_tran(A):
         """"Định thức ma trận bằng biến đổi  về dạng tam giác quả khử Gauss, kiểm tra tính khả nghịch và sự biến thiên khi thay đổi hình dạng"""
@@ -215,8 +215,8 @@ class Dai_so_tuyen_tinh:
             raise ValueError("Chỉ ma trận vuông mới có ma trận nghịch đảo")
         n = A.shape[0]
         ma_tran_hop = np.hstack([A.copy(), np.eye(n)]) #ma trận hợp giữa A và ma trận đơn vị theo chiều ngang
-        ma_tran_gauss, chot_cots = Dai_so_tuyen_tinh.khu_gauss(ma_tran_hop)
-        if len(chot_cots) < n or any(p >= n for p in chot_cots[:n]):
+        ma_tran_gauss, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(ma_tran_hop)
+        if len(ds_chot_cot) < n or any(p >= n for p in ds_chot_cot[:n]):
             raise ValueError("Ma trận kỳ dị với định thức A = 0 nên không tìm nghịch đảo được")
         return ma_tran_gauss[:, n:]
     @staticmethod
@@ -225,16 +225,16 @@ class Dai_so_tuyen_tinh:
         """
         A = np.asarray(A, float)
         cots = A.shape[1]
-        ma_tran_gauss, chot_cots = Dai_so_tuyen_tinh.khu_gauss(A)
-        cots_trong = [c for c in range(cots) if c not in chot_cots] #cột trống
+        ma_tran_gauss, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(A)
+        cots_trong = [c for c in range(cots) if c not in ds_chot_cot] #cột trống
         if not cots_trong:
             return np.empty((cots, 0))
         co_so_null_space = []
         for c_trong in cots_trong:
             vector = np.zeros(cots)
             vector[c_trong] = 1.0
-            for r, chot_cot in enumerate(chot_cots):
-                vector[chot_cots] = -ma_tran_gauss[r, c_trong]
+            for r, chot_cot in enumerate(ds_chot_cot):
+                vector[chot_cot] = -ma_tran_gauss[r, c_trong]
             co_so_null_space.append(vector)
         return np.column_stack(co_so_null_space)
     
@@ -277,11 +277,11 @@ class Dai_so_tuyen_tinh:
         for v in vectors:
             u = v.copy()
             for q in co_so_truc_giao:
-                phep_chieu = Dai_so_tuyen_tinh.nhan_ma_tran_voi_hang_so(q, Dai_so_tuyen_tinh.tich_vo_huong(v, q))
+                phep_chieu = q * Dai_so_tuyen_tinh.tich_vo_huong(v, q)
                 u = Dai_so_tuyen_tinh.tru_ma_tran(u, phep_chieu)
             chuan_u = Dai_so_tuyen_tinh.chuan_l2(u)
             if chuan_u > 1e-10:
-                q = Dai_so_tuyen_tinh.nhan_ma_tran_voi_hang_so(u, 1.0 / chuan_u)
+                q = u * 1.0 / chuan_u
                 co_so_truc_giao.append(q)
         
         return np.column_stack(co_so_truc_giao)
@@ -294,17 +294,17 @@ class Dai_so_tuyen_tinh:
         """
         A = np.asarray(A, float)
         n = A.shape[0]
-        v_rieng = np.random.rand(n)
-        v_rieng = v_rieng / Dai_so_tuyen_tinh.chuan_l2(v)
+        vector_rieng = np.random.rand(n)
+        vector_rieng = vector_rieng / Dai_so_tuyen_tinh.chuan_l2(vector_rieng)
         
         for _ in range(so_lan_lap):
-            v_tiep = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, v_rieng.reshape(-1, 1)).flatten()
+            v_tiep = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1, 1)).flatten()
             chuan_v_tiep = Dai_so_tuyen_tinh.chuan_l2(v_tiep)
-            v_rieng = v_tiep / chuan_v_tiep
+            vector_rieng = v_tiep / chuan_v_tiep
             
-        Av = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, v_rieng.reshape(-1,1)).flatten()
-        tri_rieng = Dai_so_tuyen_tinh.tich_vo_huong(v_rieng, Av)
-        return tri_rieng, v_rieng
+        Av = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1,1)).flatten()
+        gia_tri_rieng = Dai_so_tuyen_tinh.tich_vo_huong(vector_rieng, Av)
+        return gia_tri_rieng, vector_rieng
     
     @staticmethod
     def svd_loai_bo(A, k):
@@ -320,4 +320,13 @@ class Dai_so_tuyen_tinh:
         A_xapxi = Dai_so_tuyen_tinh.nhan_hai_ma_tran(Dai_so_tuyen_tinh.nhan_hai_ma_tran(U_k, S_k), Vt_k)
         return A_xapxi, U_k, S[:k], Vt_k
     
-        
+    @staticmethod
+    def giam_chieu_pca_voi_svd(A, k):
+       """Giảm chiều PCA bằng phân tích SVD, dùng trong nén dữ liệu, giảm chiều dữ liệu và loại bỏ nhiễu theo định lí Eckart Young
+       """
+       A = np.asarray(A, float)
+       A_trung_binh = A - np.mean(A, axis=0)
+       A_xapxi, U_k, S_k, Vt_k = Dai_so_tuyen_tinh.svd_loai_bo(A_trung_binh, k)
+       vector_rieng_chon = Dai_so_tuyen_tinh.chuyen_vi_ma_tran(Vt_k)
+       A_giam_chieu = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A_trung_binh, vector_rieng_chon)
+       return A_giam_chieu, vector_rieng_chon
