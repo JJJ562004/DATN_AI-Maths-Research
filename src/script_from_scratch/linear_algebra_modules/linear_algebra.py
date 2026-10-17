@@ -1,5 +1,5 @@
 import numpy as np
-class Dai_so_tuyen_tinh:
+class DaiSoTuyenTinh:
     """
     Thư viện tự xây dựng cho các module toán học đại số tuyến tính được dùng trong AI
     """
@@ -126,23 +126,23 @@ class Dai_so_tuyen_tinh:
     @staticmethod
     def chuan_l2(v):
         "Chuẩn Eculidean (chuẩn l2): ||V||_2 = sqrt(v^T * v) dùng trong chuẩn hóa L2, phân rã trọng số"
-        return np.sqrt(Dai_so_tuyen_tinh.tich_vo_huong(v, v))
+        return np.sqrt(DaiSoTuyenTinh.tich_vo_huong(v, v))
         
     @staticmethod
     def khoang_cach_manhattan(u, v):
         """Khoảng cách Manhattan: d(u,v) = ||u-v||_1"""
-        return Dai_so_tuyen_tinh.chuan_l1(Dai_so_tuyen_tinh.tru_ma_tran(u, v))
+        return DaiSoTuyenTinh.chuan_l1(DaiSoTuyenTinh.tru_ma_tran(u, v))
     
     @staticmethod
     def do_tuong_dong_cosine(u, v):
         """
         Độ tương đồng Cosine: cos(w) = (u^T * v) / (||u||_2 * ||v||_2), dùng trong đo độ tương đồng ngữ nghĩa trong NLP, RAG, Search và Vector Embeddings.
         """
-        chuan_u = Dai_so_tuyen_tinh.chuan_l2(u)
-        chuan_v = Dai_so_tuyen_tinh.chuan_l2(v)
+        chuan_u = DaiSoTuyenTinh.chuan_l2(u)
+        chuan_v = DaiSoTuyenTinh.chuan_l2(v)
         if chuan_u == 0 or chuan_v == 0:
             raise ValueError("Không thể tính độ tương đồng Cosine với vector 0")
-        return Dai_so_tuyen_tinh.tich_vo_huong(u, v) / (chuan_v*chuan_u)
+        return DaiSoTuyenTinh.tich_vo_huong(u, v) / (chuan_v*chuan_u)
     
     #Module3: Khử Guass, Hạng, Định thức và Ma trận nghịch đảo với tìm cơ sở không gian hạt nhân
     @staticmethod
@@ -180,7 +180,7 @@ class Dai_so_tuyen_tinh:
     @staticmethod
     def hang_ma_tran(A):
         """Hạng một ma trận, đánh giá và kiểm tra tính đa cộng tuyến (các biến thể hiện đặc trưng phụ thuộc nhau mạnh mẽ)"""
-        _, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(A)
+        _, ds_chot_cot = DaiSoTuyenTinh.khu_gauss(A)
         return len(ds_chot_cot)
     @staticmethod
     def dinh_thuc_ma_tran(A):
@@ -215,7 +215,7 @@ class Dai_so_tuyen_tinh:
             raise ValueError("Chỉ ma trận vuông mới có ma trận nghịch đảo")
         n = A.shape[0]
         ma_tran_hop = np.hstack([A.copy(), np.eye(n)]) #ma trận hợp giữa A và ma trận đơn vị theo chiều ngang
-        ma_tran_gauss, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(ma_tran_hop)
+        ma_tran_gauss, ds_chot_cot = DaiSoTuyenTinh.khu_gauss(ma_tran_hop)
         if len(ds_chot_cot) < n or any(p >= n for p in ds_chot_cot[:n]):
             raise ValueError("Ma trận kỳ dị với định thức A = 0 nên không tìm nghịch đảo được")
         return ma_tran_gauss[:, n:]
@@ -225,7 +225,7 @@ class Dai_so_tuyen_tinh:
         """
         A = np.asarray(A, float)
         cots = A.shape[1]
-        ma_tran_gauss, ds_chot_cot = Dai_so_tuyen_tinh.khu_gauss(A)
+        ma_tran_gauss, ds_chot_cot = DaiSoTuyenTinh.khu_gauss(A)
         cots_trong = [c for c in range(cots) if c not in ds_chot_cot] #cột trống
         if not cots_trong:
             return np.empty((cots, 0))
@@ -247,11 +247,11 @@ class Dai_so_tuyen_tinh:
         X = np.asarray(X, float)
         y = np.asarray(y, float).reshape(-1, 1)
         
-        X_T = Dai_so_tuyen_tinh.chuyen_vi_ma_tran(X)
-        X_T_X = Dai_so_tuyen_tinh.nhan_hai_ma_tran(X_T, X)
-        X_T_X_nguoc = Dai_so_tuyen_tinh.dao_ma_tran(X_T_X)
-        X_T_y = Dai_so_tuyen_tinh.nhan_hai_ma_tran(X_T, y)
-        theta = Dai_so_tuyen_tinh.nhan_hai_ma_tran(X_T_X_nguoc, X_T_y)
+        X_T = DaiSoTuyenTinh.chuyen_vi_ma_tran(X)
+        X_T_X = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T, X)
+        X_T_X_nguoc = DaiSoTuyenTinh.dao_ma_tran(X_T_X)
+        X_T_y = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T, y)
+        theta = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T_X_nguoc, X_T_y)
         return theta.flatten()
 
     @staticmethod
@@ -261,12 +261,12 @@ class Dai_so_tuyen_tinh:
         """
         x = np.asarray(x, float).reshape(-1, 1)
         B = np.asarray(B, float)
-        B_T = Dai_so_tuyen_tinh.chuyen_vi_ma_tran(B)
-        B_T_B = Dai_so_tuyen_tinh.nhan_hai_ma_tran(B_T, B)
-        B_T_B_nguoc = Dai_so_tuyen_tinh.dao_ma_tran(B_T_B)
-        B_T_x = Dai_so_tuyen_tinh.nhan_hai_ma_tran(B_T, x)
-        toa_do_lambda = Dai_so_tuyen_tinh.nhan_hai_ma_tran(B_T_B_nguoc, B_T_x)
-        phep_chieu_x = Dai_so_tuyen_tinh.nhan_hai_ma_tran(B, toa_do_lambda)
+        B_T = DaiSoTuyenTinh.chuyen_vi_ma_tran(B)
+        B_T_B = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T, B)
+        B_T_B_nguoc = DaiSoTuyenTinh.dao_ma_tran(B_T_B)
+        B_T_x = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T, x)
+        toa_do_lambda = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T_B_nguoc, B_T_x)
+        phep_chieu_x = DaiSoTuyenTinh.nhan_hai_ma_tran(B, toa_do_lambda)
         return phep_chieu_x.flatten(), toa_do_lambda.flatten()
     
     @staticmethod
@@ -277,9 +277,9 @@ class Dai_so_tuyen_tinh:
         for v in vectors:
             u = v.copy()
             for q in co_so_truc_giao:
-                phep_chieu = q * Dai_so_tuyen_tinh.tich_vo_huong(v, q)
-                u = Dai_so_tuyen_tinh.tru_ma_tran(u, phep_chieu)
-            chuan_u = Dai_so_tuyen_tinh.chuan_l2(u)
+                phep_chieu = q * DaiSoTuyenTinh.tich_vo_huong(v, q)
+                u = DaiSoTuyenTinh.tru_ma_tran(u, phep_chieu)
+            chuan_u = DaiSoTuyenTinh.chuan_l2(u)
             if chuan_u > 1e-10:
                 q = u * 1.0 / chuan_u
                 co_so_truc_giao.append(q)
@@ -295,15 +295,15 @@ class Dai_so_tuyen_tinh:
         A = np.asarray(A, float)
         n = A.shape[0]
         vector_rieng = np.random.rand(n)
-        vector_rieng = vector_rieng / Dai_so_tuyen_tinh.chuan_l2(vector_rieng)
+        vector_rieng = vector_rieng / DaiSoTuyenTinh.chuan_l2(vector_rieng)
         
         for _ in range(so_lan_lap):
-            v_tiep = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1, 1)).flatten()
-            chuan_v_tiep = Dai_so_tuyen_tinh.chuan_l2(v_tiep)
+            v_tiep = DaiSoTuyenTinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1, 1)).flatten()
+            chuan_v_tiep = DaiSoTuyenTinh.chuan_l2(v_tiep)
             vector_rieng = v_tiep / chuan_v_tiep
             
-        Av = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1,1)).flatten()
-        gia_tri_rieng = Dai_so_tuyen_tinh.tich_vo_huong(vector_rieng, Av)
+        Av = DaiSoTuyenTinh.nhan_hai_ma_tran(A, vector_rieng.reshape(-1,1)).flatten()
+        gia_tri_rieng = DaiSoTuyenTinh.tich_vo_huong(vector_rieng, Av)
         return gia_tri_rieng, vector_rieng
     
     @staticmethod
@@ -317,7 +317,7 @@ class Dai_so_tuyen_tinh:
         U_k = U[:, :k]
         S_k = np.diag(S[:k])
         Vt_k = Vt[:k, :]
-        A_xapxi = Dai_so_tuyen_tinh.nhan_hai_ma_tran(Dai_so_tuyen_tinh.nhan_hai_ma_tran(U_k, S_k), Vt_k)
+        A_xapxi = DaiSoTuyenTinh.nhan_hai_ma_tran(DaiSoTuyenTinh.nhan_hai_ma_tran(U_k, S_k), Vt_k)
         return A_xapxi, U_k, S[:k], Vt_k
     
     @staticmethod
@@ -326,7 +326,7 @@ class Dai_so_tuyen_tinh:
        """
        A = np.asarray(A, float)
        A_trung_binh = A - np.mean(A, axis=0)
-       A_xapxi, U_k, S_k, Vt_k = Dai_so_tuyen_tinh.svd_loai_bo(A_trung_binh, k)
-       vector_rieng_chon = Dai_so_tuyen_tinh.chuyen_vi_ma_tran(Vt_k)
-       A_giam_chieu = Dai_so_tuyen_tinh.nhan_hai_ma_tran(A_trung_binh, vector_rieng_chon)
+       A_xapxi, U_k, S_k, Vt_k = DaiSoTuyenTinh.svd_loai_bo(A_trung_binh, k)
+       vector_rieng_chon = DaiSoTuyenTinh.chuyen_vi_ma_tran(Vt_k)
+       A_giam_chieu = DaiSoTuyenTinh.nhan_hai_ma_tran(A_trung_binh, vector_rieng_chon)
        return A_giam_chieu, vector_rieng_chon

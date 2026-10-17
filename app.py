@@ -1,20 +1,29 @@
-import sys, subprocess
-
 import streamlit as st
 import numpy as np
 import torch
+
 from scipy.special import softmax as scipy_softmax
+
+from sklearn.naive_bayes import GaussianNB
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 import src.script_from_scratch.calculus_modules.calculus as my_calc
 import src.script_from_scratch.calculus_modules.optimizers as my_opt
 import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
-
+import src.script_from_scratch.probability_modules.probability as my_prob
 
 #cấu hình streamlit
-st.set_page_config(page_title="Kiểm tra thư viện Giải Tích và Hàm Tối Ưu", layout="wide")
-st.title("Trực quan kiểm tra Giải Tích, Hàm Tối Ưu và Đại Số Tuyến Tính")
+st.set_page_config(page_title="Kiểm tra thư viện các module toán học", layout="wide")
+st.title("Trực quan kiểm tra Giải Tích, Hàm Tối Ưu, Đại Số Tuyến Tính và Xác Suất")
 
-tab1, tab2, tab3 = st.tabs(["1. Giải Tích (Calculus)", "2. Hàm Tối Ưu (Optimizers)", "3. Đại Số Tuyến Tính (Linear Algebra)"])
+tab1, tab2, tab3, tab4 = st.tabs([
+    "1. Giải Tích (Calculus)", 
+    "2. Hàm Tối Ưu (Optimizers)", 
+    "3. Đại Số Tuyến Tính (Linear Algebra)",
+    "4. Xác Suất (Probability)"
+])
 
 def xuat_ket_qua_so_sanh(ten, my_ket_qua, chuan_ket_qua, khop):
     st.subheader(ten)
@@ -133,17 +142,17 @@ with tab3:
     st.divider()
     
     #1. Tích ma trận và chuyển vị
-    my_transpose = my_la.Dai_so_tuyen_tinh.chuyen_vi_ma_tran(A)
+    my_transpose = my_la.DaiSoTuyenTinh.chuyen_vi_ma_tran(A)
     np_transpose = A.T
     xuat_ket_qua_so_sanh("Chuyển vị ma trận", my_transpose, np_transpose, np.allclose(my_transpose, np_transpose))
 
     #2. Nhân hai ma trận
-    my_mul = my_la.Dai_so_tuyen_tinh.nhan_hai_ma_tran(A, X)
+    my_mul = my_la.DaiSoTuyenTinh.nhan_hai_ma_tran(A, X)
     np_mul = A @ X
     xuat_ket_qua_so_sanh("Nhân hai ma trận", my_mul, np_mul, np.allclose(my_mul, np_mul))
     
     #3. Hạng ma trận
-    my_rank = my_la.Dai_so_tuyen_tinh.hang_ma_tran(A)
+    my_rank = my_la.DaiSoTuyenTinh.hang_ma_tran(A)
     np_rank = np.linalg.matrix_rank(A)
     st.subheader("Hạng ma trận")
     st.write(f"Hàm tự viết: {my_rank}")
@@ -156,25 +165,25 @@ with tab3:
 
     #4. Định thức ma trận vuông
     M = np.array([[4.0, 1.0], [2.0, 3.0]])
-    my_det = my_la.Dai_so_tuyen_tinh.dinh_thuc_ma_tran(M)
+    my_det = my_la.DaiSoTuyenTinh.dinh_thuc_ma_tran(M)
     np_det = np.linalg.det(M)
     xuat_ket_qua_so_sanh("Định thức ma trận", np.array([[my_det]]), np.array([[np_det]]), np.allclose(my_det, np_det))
 
     #5. Nghịch đảo ma trận vuông
-    my_inv = my_la.Dai_so_tuyen_tinh.dao_ma_tran(M)
+    my_inv = my_la.DaiSoTuyenTinh.dao_ma_tran(M)
     np_inv = np.linalg.inv(M)
     xuat_ket_qua_so_sanh("Ma trận nghịch đảo", my_inv, np_inv, np.allclose(my_inv, np_inv))
 
     #6. Giải hệ phương trình chuẩn (hồi quy tuyến tính)
     X_design = np.array([[1.0, 0.0], [1.0, 1.0], [1.0, 2.0]], dtype=np.float64)
     y_vec = np.array([1.0, 3.0, 5.0], dtype=np.float64)
-    my_theta = my_la.Dai_so_tuyen_tinh.giai_he_phuong_trinh_chuan(X_design, y_vec)
+    my_theta = my_la.DaiSoTuyenTinh.giai_he_phuong_trinh_chuan(X_design, y_vec)
     np_theta = np.linalg.lstsq(X_design, y_vec, rcond=None)[0]
     xuat_ket_qua_so_sanh("Giải hệ phương trình chuẩn", my_theta.reshape(-1, 1), np_theta.reshape(-1, 1), np.allclose(my_theta, np_theta))
 
     #7. Giảm chiều PCA bằng phân tích SVD
     k = 2
-    A_giam_chieu, vector_rieng_chon = my_la.Dai_so_tuyen_tinh.giam_chieu_pca_voi_svd(A, k)
+    A_giam_chieu, vector_rieng_chon = my_la.DaiSoTuyenTinh.giam_chieu_pca_voi_svd(A, k)
     np_pca = A - np.mean(A, axis=0)
     st.subheader(f"Giảm chiều PCA bằng phân tích SVD với k={k}")
     col1, col2 = st.columns(2)
@@ -184,5 +193,70 @@ with tab3:
     with col2:
         st.write("Các vector riêng chọn lọc (principal components):")
         st.dataframe(vector_rieng_chon)
-        
+with tab4:
+    st.header("Kiểm tra các hàm xác suất và mô hình phân phối Gaussian Naive Bayes")
+    st.subheader("1. Kiểm tra các hàm xác suất")
+    np.random.seed(42)
+    
+    #tạo ma trận nhỏ để hiển thị
+    X_xs = np.random.rand(5, 3).astype(np.float64)
+    st.write("Ma trận dữ liệu đầu vào X (5 mẫu, 3 đặc trưng):")
+    st.dataframe(X_xs)
+    st.divider()
+    
+    #1. trung bình mẫu
+    my_trung_binh = my_prob.XacSuat.mean(X_xs, axis=0)
+    np_trungbinh_ = np.mean(X_xs, axis=0)    
+    xuat_ket_qua_so_sanh("Trung bình mẫu", my_trung_binh.reshape(1, -1), np_trungbinh_.reshape(1, -1), np.allclose(my_trung_binh, np_trungbinh_))
+    
+    #2. phương sai mẫu
+    my_phuong_sai = my_prob.XacSuat.phuong_sai_mau(X_xs, axis=0, ddof=1)
+    np_phuong_sai = np.var(X_xs, axis=0, ddof=1)
+    xuat_ket_qua_so_sanh("Phương sai mẫu", my_phuong_sai.reshape(1, -1), np_phuong_sai.reshape(1, -1), np.allclose(my_phuong_sai, np_phuong_sai))
+    
+    #3. ma trận hiệp phương sai
+    my_ma_tran_hiep_phuong_sai = my_prob.XacSuat.ma_tran_hiep_phuong_sai(X_xs)
+    np_ma_tran_hiep_phuong_sai = np.cov(X_xs, rowvar=False)
+    xuat_ket_qua_so_sanh("Ma trận hiệp phương sai", my_ma_tran_hiep_phuong_sai, np_ma_tran_hiep_phuong_sai, np.allclose(my_ma_tran_hiep_phuong_sai, np_ma_tran_hiep_phuong_sai))
+    
+    #4. chuẩn hóa z-score
+    my_z_score = my_prob.XacSuat.chuan_hoa_z_score(X_xs, eps=0)
+    scaler = StandardScaler()
+    z_sklearn = scaler.fit_transform(X_xs)
+    xuat_ket_qua_so_sanh("Chuẩn hóa z-score", my_z_score, z_sklearn, np.allclose(my_z_score, z_sklearn))
+    
+    st.subheader("2. Kiểm tra mô hình phân phối Gaussian Naive Bayes")
+    #tạo tập dữ liệu
+    X_gnb, y_gnb = make_classification(n_samples=200, n_features=5, n_classes=3, n_informative=3, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X_gnb, y_gnb, test_size=0.2, random_state=42)
+    
+    #1. Huấn luyện mô hình Gaussian Naive Bayes tự viết
+    gnb_custom = my_prob.PhanPhoiGaussNaiveBayes(eps=1e-9)
+    gnb_custom.huan_luyen(X_train, y_train)
+    y_pred_custom = gnb_custom.du_doan(X_test)
+    acc_custom = gnb_custom.danh_gia_diem(X_test, y_test)
+    
+    #2. Huấn luyện bằng scikit-learn
+    gnb_sklearn = GaussianNB(var_smoothing=1e-9)
+    gnb_sklearn.fit(X_train, y_train)
+    y_pred_sklearn = gnb_sklearn.predict(X_test)
+    acc_sklearn = np.mean(y_pred_sklearn == y_test)
+    
+    #3. tính toán tỉ lệ khớp
+    ty_le_khop = np.mean(y_pred_custom == y_pred_sklearn) * 100
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("Độ chính xác mô hình tự viết", f"{acc_custom:.4f}")
+    with col2:
+        st.metric("Độ chính xác mô hình scikit-learn", f"{acc_sklearn:.4f}")
+    with col3:
+        st.metric("Tỷ lệ dự đoán khớp giữa hai mô hình", f"{ty_le_khop:.2f}%")
+    
+    xuat_ket_qua_so_sanh(
+        "So sánh mảng dự đoán trên tập kiểm tra (Y_pred)",
+        y_pred_custom.reshape(-1, 1),
+        y_pred_sklearn.reshape(-1, 1),
+        np.array_equal(y_pred_custom, y_pred_sklearn)
+    )
     

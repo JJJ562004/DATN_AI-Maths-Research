@@ -12,7 +12,14 @@ def softmax(x):
     return exp_x / np.sum(exp_x, axis=-1, keepdims=True) 
 
 def daoham_softmax(x):
-    return softmax(x) * (1 - softmax(x))
+    s = softmax(x)
+    s = np.atleast_2d(s)
+    #s[:, :, None] dạng (N, C, 1) với N là số lượng mẫu và C là số lượng lớp, 1 là chiều mở rộng để nhân ma trận
+    #s[:, None, :] dạng (N, 1, C)
+    #khi nhân mở rộng thành (N, C, C)
+    tensor1 = s[:, :, None] * s[:, None, :] #
+    tensor2 = s[:, None, :] * np.eye(s.shape[-1]) #dạng (N, 1, C)
+    return tensor2 - tensor1
 
 def relu(x):
     return np.maximum(0, x)
