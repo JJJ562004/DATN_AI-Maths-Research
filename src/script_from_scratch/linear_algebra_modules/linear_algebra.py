@@ -83,7 +83,7 @@ class DaiSoTuyenTinh:
         return A_T
     @staticmethod
     def nhan_hai_ma_tran(A, B):
-        """Phép nhân 2 ma trận, dùng trong lan truyên xuôi để tính chuỗi xích các phương trình phức tạp một cách nhanh chóng"""
+        """Phép nhân 2 ma trận, dùng trong lan truyên xuôi để tính chuỗi xích các phương trình"""
         A, B = np.asarray(A, float), np.asarray(B, float)
         if A.ndim == 1:
             A = A.reshape(1, -1)
@@ -208,7 +208,7 @@ class DaiSoTuyenTinh:
         return dinh_thuc
     
     @staticmethod
-    def dao_ma_tran(A):
+    def nghich_dao_ma_tran(A):
         """Ma trận nghịch đảo bằng thuật toán khử Gauss, tìm nghiệm chính xác trong phương trình hồi quy tuyến tính"""
         A = np.asarray(A, float)
         if A.ndim != 2 or A.shape[0] != A.shape[1]:
@@ -249,7 +249,7 @@ class DaiSoTuyenTinh:
         
         X_T = DaiSoTuyenTinh.chuyen_vi_ma_tran(X)
         X_T_X = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T, X)
-        X_T_X_nguoc = DaiSoTuyenTinh.dao_ma_tran(X_T_X)
+        X_T_X_nguoc = DaiSoTuyenTinh.nghich_dao_ma_tran(X_T_X)
         X_T_y = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T, y)
         theta = DaiSoTuyenTinh.nhan_hai_ma_tran(X_T_X_nguoc, X_T_y)
         return theta.flatten()
@@ -263,7 +263,7 @@ class DaiSoTuyenTinh:
         B = np.asarray(B, float)
         B_T = DaiSoTuyenTinh.chuyen_vi_ma_tran(B)
         B_T_B = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T, B)
-        B_T_B_nguoc = DaiSoTuyenTinh.dao_ma_tran(B_T_B)
+        B_T_B_nguoc = DaiSoTuyenTinh.nghich_dao_ma_tran(B_T_B)
         B_T_x = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T, x)
         toa_do_lambda = DaiSoTuyenTinh.nhan_hai_ma_tran(B_T_B_nguoc, B_T_x)
         phep_chieu_x = DaiSoTuyenTinh.nhan_hai_ma_tran(B, toa_do_lambda)

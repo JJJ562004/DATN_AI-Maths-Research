@@ -84,9 +84,9 @@ def test_dinh_thuc_ma_tran():
     result = DaiSoTuyenTinh.dinh_thuc_ma_tran(A) #[cite: 1]
     assert np.isclose(result, expected, atol=1e-7)
 
-def test_dao_ma_tran():
+def test_nghich_dao_ma_tran():
     expected = np.linalg.inv(A)
-    result = DaiSoTuyenTinh.dao_ma_tran(A) #[cite: 1]
+    result = DaiSoTuyenTinh.nghich_dao_ma_tran(A) #[cite: 1]
     np.testing.assert_allclose(result, expected, atol=1e-10)
 
 def test_co_so_null_space():
