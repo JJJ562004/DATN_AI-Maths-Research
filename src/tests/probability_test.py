@@ -4,7 +4,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.datasets import make_classification
 from sklearn.model_selection import train_test_split
 
-from probability import PhanPhoiGaussNaiveBayes, XacSuat
+from src.script_from_scratch.probability_modules.probability import PhanPhoiGaussNaiveBayes, XacSuat
 
 def kiem_tra_module_xac_suat():
     print("1. Kiểm tra tính đúng đắn của module xác suất:")

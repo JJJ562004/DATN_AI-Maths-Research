@@ -1,6 +1,7 @@
 import numpy as np
 import scipy.linalg
-from linear_algebra import DaiSoTuyenTinh #[cite: 1]
+
+from src.script_from_scratch.linear_algebra_modules.linear_algebra import DaiSoTuyenTinh
 
 # ================= DỮ LIỆU MẪU DÙNG CHUNG =================
 A = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 10]], dtype=float) # Đảm bảo khả nghịch

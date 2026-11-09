@@ -3,8 +3,8 @@ import torch
 import torch.nn as nn
 from scipy.special import softmax as scipy_softmax
 
-import calculus as my_calc
-import optimizers as my_opt
+from src.script_from_scratch.calculus_modules import calculus as my_calc
+from src.script_from_scratch.calculus_modules import optimizers as my_opt
 
 #cấu hình hiển thị mảng NumPy cho dễ nhìn
 np.set_printoptions(precision=6, suppress=True)

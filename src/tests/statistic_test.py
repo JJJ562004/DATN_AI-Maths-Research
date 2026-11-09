@@ -1,13 +1,14 @@
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-
 import numpy as np
 from scipy import stats
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import StandardScaler
-from statistic_modules.statistic import ThongKeMoTa, PhanPhoiGaussian, UocLuongThamSoAI
+
+from src.script_from_scratch.statistic_modules.statistic import (
+    ThongKeMoTa,
+    PhanPhoiGaussian,
+    UocLuongThamSoAI,
+)
 def kiem_thu_toan_bo(): 
     np.random.seed(42) 
     
