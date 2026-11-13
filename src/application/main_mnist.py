@@ -1,18 +1,17 @@
+import os
 import pickle
 import sys
-from pathlib import Path
 
 import numpy as np
 
-from src.core.du_lieu import tai_mnist, tai_digits, chia_tap, one_hot, ChuanHoa
+from src.core.du_lieu_mnist import tai_mnist, tai_digits, chia_tap, one_hot, ChuanHoa
 from src.core.mo_hinh import LopDense, MoHinhTuanTu, CrossEntropyLoss
-from src.core.chi_so import do_chinh_xac, ma_tran_nham_lan, precision_recall_f1
+from src.core.chi_so_mnist import do_chinh_xac, ma_tran_nham_lan, precision_recall_f1
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
 
 SO_LOP = 10
-SO_THANH_PHAN_PCA = None  # ví dụ 100 để dùng PCA
-DUONG_DAN_LUU = 'mnist_project/mo_hinh_da_luu.pkl'
-
+SO_THANH_PHAN_PCA = None  #100 để dùng PCA
+DUONG_DAN_LUU = 'models/mo_hinh_mnist_da_luu.pkl'
 
 def tao_mo_hinh(so_dau_vao, tocdohoc):
     mo_hinh = MoHinhTuanTu(so_dau_vao)
@@ -75,6 +74,7 @@ def chay(ten_du_lieu='mnist'):
     print(ma_tran_nham_lan(y_test, y_dd, SO_LOP))
 
     # 6. lưu mô hình và dự đoán thử
+    os.makedirs(os.path.dirname(DUONG_DAN_LUU), exist_ok=True)
     with open(DUONG_DAN_LUU, 'wb') as f:
         pickle.dump((bo_chuan_hoa, mo_hinh), f)
     for i in range(5):

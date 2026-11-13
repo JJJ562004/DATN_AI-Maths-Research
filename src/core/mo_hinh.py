@@ -1,7 +1,8 @@
+import time
+
 import numpy as np
 
-from src.script_from_scratch.calculus_modules.calculus import (
-    sigmoid, daoham_sigmoid, relu, daoham_relu, tanh, daoham_tanh, softmax)
+from src.script_from_scratch.calculus_modules.calculus import sigmoid, daoham_sigmoid, relu, daoham_relu, tanh, daoham_tanh, softmax
 
 
 def tuyen_tinh(z):
@@ -115,27 +116,37 @@ class MoHinhTuanTu:
             grads[f'b{i}'] = lop.db
         return thamso, grads
 
-    def huan_luyen(self, X, y, so_epoch=10, kich_thuoc_batch=64, du_lieu_kiem_dinh=None, verbose=1):
+    def huan_luyen(self, X, y, so_epoch=10, kich_thuoc_batch=64, du_lieu_kiem_dinh=None,
+                   verbose=1, sau_moi_epoch=None):
         rng = np.random.default_rng(self.seed)
-        lich_su = {'loss': [], 'val_loss': [], 'val_acc': []}
+        lich_su = {'loss': [], 'val_loss': [], 'val_acc': [],
+                   'chuan_grad': [], 'chuan_trong_so': [], 'thoi_gian': []}
         for epoch in range(1, so_epoch + 1):
+            bat_dau = time.time()
             thu_tu = rng.permutation(len(X))
             tong_loss, so_batch = 0, 0
+            tong_chuan_grad = np.zeros(len(self.cac_lop))
             for i in range(0, len(X), kich_thuoc_batch):
                 idx = thu_tu[i:i + kich_thuoc_batch]
                 tong_loss += self.tinh_gradient(X[idx], y[idx])
+                tong_chuan_grad += [np.linalg.norm(lop.dW) for lop in self.cac_lop]
                 thamso, grads = self.lay_tham_so()
                 self.bo_toi_uu.cap_nhat(thamso, grads)
                 so_batch += 1
             lich_su['loss'].append(tong_loss / so_batch)
+            lich_su['chuan_grad'].append(list(tong_chuan_grad / so_batch))
+            lich_su['chuan_trong_so'].append([np.linalg.norm(lop.W) for lop in self.cac_lop])
             dong_in = f'epoch {epoch}/{so_epoch} - loss: {tong_loss / so_batch:.4f}'
             if du_lieu_kiem_dinh is not None:
                 val_loss, val_acc = self.danh_gia(*du_lieu_kiem_dinh)
                 lich_su['val_loss'].append(val_loss)
                 lich_su['val_acc'].append(val_acc)
                 dong_in += f' - val_loss: {val_loss:.4f} - val_acc: {val_acc:.4f}'
+            lich_su['thoi_gian'].append(time.time() - bat_dau)
             if verbose:
                 print(dong_in)
+            if sau_moi_epoch is not None:
+                sau_moi_epoch(epoch, lich_su)
         return lich_su
 
     def danh_gia(self, X, y):

@@ -23,17 +23,23 @@ import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
 import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 
+from application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
+from application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
 # Cấu hình streamlit
 st.set_page_config(page_title="Kiểm tra thư viện các module toán học", layout="wide")
 st.title("Trực quan kiểm tra Giải Tích, Hàm Tối Ưu, Đại Số Tuyến Tính, Xác Suất và Thống Kê")
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "1. Giải Tích (Calculus)",
     "2. Hàm Tối Ưu (Optimizers)",
     "3. Đại Số Tuyến Tính (Linear Algebra)",
     "4. Xác Suất (Probability)",
     "5. Thống Kê (Statistic)",
     "6. Tổng hợp tốc độ",
+    "7. Huấn luyện mô hình",
+    "8. Dự đoán ảnh",
+    "9. Huấn luyện mô hình thời tiết",
+    "10. Dự đoán thời tiết",
 ])
 
 # Dữ liệu đầu vào cố định để mỗi lần chạy đo trên cùng một bài toán
@@ -547,3 +553,18 @@ with tab6:
         st.subheader("Biểu đồ thời gian (µs, thang đo càng thấp càng nhanh)")
         st.bar_chart(df_loc.set_index("Hàm")[["Tự viết (µs)", "Chuẩn (µs)"]])
         st.caption("Tỉ lệ > 1x nghĩa là hàm tự viết chậm hơn thư viện chuẩn; < 1x nghĩa là nhanh hơn.")
+
+# Tab 7: Huấn luyện mô hình, mỗi giai đoạn một bảng và một đồ thị (code ở giao_dien_mo_hinh.py)
+with tab7:
+    hien_thi_huan_luyen_mnist()
+
+# Tab 8: Người dùng tải ảnh lên để mô hình dự đoán
+with tab8:
+    hien_thi_du_doan_mnist()
+
+# Tab 9: Huấn luyện mô hình thời tiết (hồi quy), tab 10: người dùng chọn ngày trên lịch
+with tab9:
+    hien_thi_huan_luyen_thoi_tiet()
+
+with tab10:
+    hien_thi_du_doan_thoi_tiet()

@@ -24,6 +24,13 @@ def precision_recall_f1(y_thuc, y_du_doan, so_lop=10):
 def mse(y_thuc, y_du_doan):
     return np.mean((y_thuc - y_du_doan) ** 2)
 
-
 def mae(y_thuc, y_du_doan):
     return np.mean(np.abs(y_thuc - y_du_doan))
+
+def rmse(y_thuc, y_du_doan):
+    return np.sqrt(np.mean((y_thuc - y_du_doan) ** 2))
+
+def r2(y_thuc, y_du_doan):
+    tong_binh_phuong_du = np.sum((y_thuc - y_du_doan) ** 2)
+    tong_binh_phuong_tong = np.sum((y_thuc - np.mean(y_thuc)) ** 2)
+    return 1 - tong_binh_phuong_du / tong_binh_phuong_tong

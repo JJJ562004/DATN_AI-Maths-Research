@@ -42,8 +42,10 @@ class PCA:
         self.trung_binh = X.mean(axis=0)
         cov = XacSuat.ma_tran_hiep_phuong_sai(X)
         tri_rieng, vector_rieng = np.linalg.eigh(cov)
-        thu_tu = np.argsort(tri_rieng)[::-1][:self.k]
-        self.truc_chinh = vector_rieng[:, thu_tu]
+        thu_tu = np.argsort(tri_rieng)[::-1]
+        tri_rieng = tri_rieng[thu_tu].clip(min=0)
+        self.ti_le_phuong_sai = tri_rieng / tri_rieng.sum()
+        self.truc_chinh = vector_rieng[:, thu_tu[:self.k]]
         return self.transform(X)
 
     def transform(self, X):
@@ -51,7 +53,7 @@ class PCA:
 
 
 class ChuanHoa:
-    # min-max scaling -> z-score -> PCA (nếu có)
+    # min-max scaling -> z-score -> PCA
     def __init__(self, so_thanh_phan_pca=None):
         self.so_thanh_phan_pca = so_thanh_phan_pca
 
