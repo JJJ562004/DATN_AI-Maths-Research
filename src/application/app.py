@@ -23,8 +23,8 @@ import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
 import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 
-from application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
-from application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
+from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
+from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
 # Cấu hình streamlit
 st.set_page_config(page_title="Kiểm tra thư viện các module toán học", layout="wide")
 st.title("Trực quan kiểm tra Giải Tích, Hàm Tối Ưu, Đại Số Tuyến Tính, Xác Suất và Thống Kê")

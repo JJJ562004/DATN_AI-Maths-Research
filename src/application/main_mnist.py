@@ -6,7 +6,7 @@ import numpy as np
 
 from src.core.du_lieu_mnist import tai_mnist, tai_digits, chia_tap, one_hot, ChuanHoa
 from src.core.mo_hinh import LopDense, MoHinhTuanTu, CrossEntropyLoss
-from src.core.chi_so_mnist import do_chinh_xac, ma_tran_nham_lan, precision_recall_f1
+from src.core.chi_so import do_chinh_xac, ma_tran_nham_lan, precision_recall_f1
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
 
 SO_LOP = 10

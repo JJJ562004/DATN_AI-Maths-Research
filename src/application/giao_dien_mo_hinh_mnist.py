@@ -7,9 +7,9 @@ import pandas as pd
 import streamlit as st
 
 from src.application.main_mnist import DUONG_DAN_LUU
-from src.core.chi_so_mnist import ma_tran_nham_lan, precision_recall_f1
+from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
-from core.mo_hinh import HAM_KICH_HOAT, CrossEntropyLoss, LopDense, MoHinhTuanTu
+from src.core.mo_hinh import HAM_KICH_HOAT, CrossEntropyLoss, LopDense, MoHinhTuanTu
 from src.core.xu_ly_anh import xu_ly_anh_nguoi_dung
 from src.script_from_scratch.calculus_modules.calculus import softmax
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum

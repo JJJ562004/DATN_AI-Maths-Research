@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
+from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
 from src.application.main_thoi_tiet import DUONG_DAN_LUU, luu_mo_hinh, tai_mo_hinh
 from src.core.du_lieu_thoi_tiet import (CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,
                                         ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong)
