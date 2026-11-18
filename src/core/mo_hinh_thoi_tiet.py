@@ -3,7 +3,7 @@ import pandas as pd
 
 from src.core.chi_so import mae, r2, rmse
 from src.core.du_lieu_thoi_tiet import dac_trung_ngay, la_cot_mua
-from src.core.mo_hinh import HAM_KICH_HOAT, LopDense, MoHinhTuanTu
+from src.core.mo_hinh_mnist import HAM_KICH_HOAT, LopDense, MoHinhTuanTu
 from src.script_from_scratch.calculus_modules.calculus import MSELoss
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
 from src.script_from_scratch.statistic_modules.statistic import ThongKeMoTa, UocLuongThamSoAI
