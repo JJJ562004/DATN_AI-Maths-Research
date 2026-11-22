@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.application.giao_dien_chung import (BangLive, ThanhTienDo, TrangThaiPill, hero, nhom_thong_so, o_chon, o_chu,
-                                              o_nhieu_chon, o_so, o_tich, the_kpi)
+from src.application.giao_dien_chung import (ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,
+                                              nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi)
 from src.application.main_mnist import DUONG_DAN_LUU
 from src.application.giai_thich import (SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,
                                         hien_thi_buoc_cap_nhat, hien_thi_no_ron)
@@ -198,19 +198,18 @@ def doc_cau_hinh():
             'momentum': float(momentum), 'luu': luu}
 
 
-def chay_quy_trinh(cau_hinh):
+def chay_quy_trinh(cau_hinh, viec=None):
+    # viec: ViecNen nhận tiến độ; chạy đồng bộ khi không truyền (dùng cho kiểm thử)
     td = TheoDoiHam()
     try:
-        return chay_cac_giai_doan(cau_hinh, td)
+        return chay_cac_giai_doan(cau_hinh, td, viec or ViecNen('mnist'))
     finally:
         td.dung()
 
 
-def chay_cac_giai_doan(cau_hinh, td):
+def chay_cac_giai_doan(cau_hinh, td, viec):
     kq = {'cau_hinh': cau_hinh, 'ham': {}}
-    tien_do = ThanhTienDo()
-    trang_thai = TrangThaiPill()
-    live = BangLive()
+    tien_do, trang_thai, live = viec.bao_tien_do, viec.bao_trang_thai, viec.bao_live
     dang_chay = {'mo_hinh': None, 'nhan': '', 'so_epoch': 1}
     tong_epoch = len(cau_hinh['ds_lr']) * cau_hinh['epoch_tc'] + cau_hinh['epoch']
     da_xong = [0]
@@ -565,18 +564,19 @@ def hien_thi_ket_qua(kq):
 
 def hien_thi_huan_luyen_mnist():
     hero('Huấn luyện mạng nơ-ron nhận dạng chữ số',
-         'Chỉnh tham số ở thanh bên trái rồi bấm Bắt đầu. Mạng, đường loss và chỉ số được cập nhật trực tiếp sau từng epoch; '
+         'Chỉnh tham số ở thanh bên trái rồi bấm Bắt đầu. Huấn luyện chạy nền nên bạn có thể sang trang khác mà không mất tiến độ; '
          'khi xong, kết quả của 6 giai đoạn nằm trong các tab.',
          ['MLP tự viết', 'SGD + momentum', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()
         st.divider()
-        chay = st.button('▶ Bắt đầu huấn luyện', type='primary', key='hl_bat_dau', disabled=cau_hinh is None)
+        chay = nut_dieu_khien('viec_mnist', 'hl_bat_dau', cau_hinh is not None, '▶ Bắt đầu huấn luyện')
     if cau_hinh is not None and chay:
-        st.session_state['kq_huan_luyen'] = chay_quy_trinh(cau_hinh)
+        bat_dau_viec('viec_mnist', 'MNIST', lambda viec: chay_quy_trinh(cau_hinh, viec))
+    hien_thi_tien_trinh('viec_mnist')
     kq = st.session_state.get('kq_huan_luyen')
     if kq is None:
-        st.info('Chọn cấu hình ở thanh bên rồi bấm "Bắt đầu huấn luyện". Bộ digits chạy trong vài giây, MNIST cần vài phút.')
+        st.info('Tùy chỉnh cấu hình siêu tham số ở thanh bên và huấn luyện')
         return
     b5 = kq['b5']
     st.markdown(the_kpi([('Độ chính xác kiểm thử', f"{100 * b5['acc']:.2f}%", ''),
@@ -738,7 +738,7 @@ def hien_thi_du_doan_mnist():
     st.header('Dự đoán chữ số viết tay từ ảnh của bạn')
     bo, mo_hinh, nguon = lay_mo_hinh()
     if mo_hinh is None:
-        st.warning('Chưa có mô hình. Hãy huấn luyện ở tab Huấn luyện (mục B) hoặc chạy python -m src.application.main_mnist để tạo file mô hình.')
+        st.warning('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình')
         return
     so_dac_trung = bo.mu.shape[0]
     canh = int(round(np.sqrt(so_dac_trung)))

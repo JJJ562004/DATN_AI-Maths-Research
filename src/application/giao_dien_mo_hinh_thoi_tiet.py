@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.application.giao_dien_chung import (BangLive, ThanhTienDo, TrangThaiPill, hero, nhom_thong_so, o_chon, o_chu,
-                                              o_ngay, o_nhieu_chon, o_so, o_tich, the_kpi)
+from src.application.giao_dien_chung import (ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,
+                                              nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich)
 from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
 from src.application.giai_thich import (SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,
                                         hien_thi_no_ron)
@@ -164,19 +164,18 @@ def giai_thich_ngay_te_nhat(kq, dong):
     hien_thi_chi_tiet(mo_hinh, ngay, 'tt_te_nhat')
 
 
-def chay_quy_trinh(cau_hinh):
+def chay_quy_trinh(cau_hinh, viec=None):
+    # viec: ViecNen nhận tiến độ; chạy đồng bộ khi không truyền (dùng cho kiểm thử)
     td = TheoDoiHam()
     try:
-        return chay_cac_giai_doan(cau_hinh, td)
+        return chay_cac_giai_doan(cau_hinh, td, viec or ViecNen('thoi_tiet'))
     finally:
         td.dung()
 
 
-def chay_cac_giai_doan(cau_hinh, td):
+def chay_cac_giai_doan(cau_hinh, td, viec):
     kq = {'cau_hinh': cau_hinh, 'ham': {}}
-    tien_do = ThanhTienDo()
-    trang_thai = TrangThaiPill()
-    live = BangLive()
+    tien_do, trang_thai, live = viec.bao_tien_do, viec.bao_trang_thai, viec.bao_live
     dang_chay = {'mo_hinh': None, 'nhan': '', 'so_epoch': 1}
     tong_epoch = len(cau_hinh['ds_lr']) * cau_hinh['epoch_tc'] + cau_hinh['epoch']
     da_xong = [0]
@@ -481,21 +480,18 @@ def hien_thi_ket_qua(kq):
 def hien_thi_huan_luyen_thoi_tiet():
     hero('Huấn luyện mô hình dự đoán thời tiết',
          'Bài toán hồi quy: đầu vào là ngày trong năm, đầu ra là nhiều đại lượng thời tiết cùng lúc. Chỉnh tham số ở thanh bên '
-         'trái; mạng và đường loss chuyển động trực tiếp khi huấn luyện.',
+         'trái; huấn luyện chạy nền nên bạn có thể sang trang khác mà không mất tiến độ.',
          ['Hồi quy nhiều đầu ra', 'Đặc trưng sin/cos', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()
         st.divider()
-        chay = st.button('▶ Bắt đầu huấn luyện', type='primary', key='tt_bat_dau', disabled=cau_hinh is None)
+        chay = nut_dieu_khien('viec_thoi_tiet', 'tt_bat_dau', cau_hinh is not None, '▶ Bắt đầu huấn luyện')
     if cau_hinh is not None and chay:
-        try:
-            st.session_state[KHOA] = chay_quy_trinh(cau_hinh)
-        except ValueError as loi:
-            st.error(str(loi))
+        bat_dau_viec('viec_thoi_tiet', 'thời tiết', lambda viec: chay_quy_trinh(cau_hinh, viec))
+    hien_thi_tien_trinh('viec_thoi_tiet')
     kq = st.session_state.get(KHOA)
     if kq is None:
-        st.info('Chọn nguồn dữ liệu ở thanh bên rồi bấm "Bắt đầu huấn luyện". Dữ liệu Open-Meteo được lưu thành CSV '
-                'trong thư mục du_lieu/ nên lần sau không phải tải lại.')
+        st.info('Tùy chỉnh cấu hình siêu tham số ở thanh bên và huấn luyện.')
         return
     hien_thi_ket_qua(kq)
 
@@ -547,7 +543,7 @@ def hien_thi_du_doan_thoi_tiet():
     st.header('Dự đoán thời tiết theo ngày')
     mo_hinh, df, df_tr, nguon = lay_mo_hinh()
     if mo_hinh is None:
-        st.info('Chưa có mô hình. Hãy huấn luyện ở tab Huấn luyện (mục C) hoặc chạy python -m src.application.main_thoi_tiet.')
+        st.info('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình.')
         return
     st.caption(f'Đang dùng {nguon}. Dữ liệu huấn luyện: {df.time.min().date()} đến {df.time.max().date()}.')
     st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '

@@ -17,26 +17,26 @@ from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_squared_error
 from sklearn.decomposition import PCA
 
-from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
 import src.script_from_scratch.calculus_modules.calculus as my_calc
 import src.script_from_scratch.calculus_modules.optimizers as my_opt
 import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
 import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 
-from src.application.giao_dien_chung import ap_dung_giao_dien, hero, luoi_the
+from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
+from src.application.giao_dien_chung import ap_dung_giao_dien, chan_trang, gioi_thieu, hero, hero_trang_chu,hien_thi_viec_nen_sidebar, so_lieu, the_dieu_huong, thanh_dau,thu_ket_qua_viec_nen, tieu_de_muc
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
+
+TRANG = {}
+
+BANG_TONG_HOP = [] #tổng hợp đo thời gian khi chạy tab kiểm tra thư viện
+
+ANH_THU_MUC = "src/image/"
+
 # Cấu hình streamlit
-st.set_page_config(page_title="Toán học trong AI", page_icon="🧠", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Toán học trong AI", page_icon=f"{ANH_THU_MUC}web_icon.png", layout="wide", initial_sidebar_state="expanded")
 ap_dung_giao_dien()
-
-np.random.seed(0)
-torch.manual_seed(0)
-
-# Bảng tổng hợp tốc độ, được điền dần trong quá trình chạy các tab
-BANG_TONG_HOP = []
-
 
 # Hàm tiện ích: đo thời gian + hiển thị so sánh
 def do_thoi_gian(ham, so_dot=15, thoi_gian_moi_dot=0.005):
@@ -159,21 +159,29 @@ def so_sanh(ten, ham_tu_viet, ham_chuan, so_khop=None, so_lan=100,
 
 # ----------------------------------------------------------------------------- các trang
 def trang_chu():
-    hero("Nghiên cứu các mô hình toán học sử dụng trong AI",
-         "Mọi mô hình ở đây đều chạy bằng thư viện tự viết (giải tích, tối ưu, đại số tuyến tính, xác suất, thống kê) "
-         "và được đối chiếu với thư viện tiêu chuẩn. Chọn một trang ở thanh bên để bắt đầu.",
-         ["NumPy tự viết", "MLP + SGD momentum", "So sánh với scikit-learn / PyTorch"])
-    luoi_the([
-        ("🔢", "Phân loại ảnh MNIST", "Huấn luyện mạng nơ-ron nhận dạng chữ số, theo dõi mạng và loss chuyển động trực tiếp."),
-        ("🌤️", "Hồi quy thời tiết", "Dự đoán nhiều đại lượng thời tiết theo ngày, so với các mô hình cơ sở."),
-        ("📈", "Thực nghiệm so sánh", "Đồ thị hội tụ, độ chính xác của mô hình tự viết so với thư viện tiêu chuẩn; xuất PNG/CSV."),
-        ("🧪", "Kiểm tra thư viện", "Từng hàm tự viết được đối chiếu kết quả và đo tốc độ với NumPy, SciPy, scikit-learn, PyTorch."),
+    mnist, tt = TRANG.get(trang_mnist_huan_luyen), TRANG.get(trang_thoi_tiet_huan_luyen)
+    tn, kt = TRANG.get(trang_thuc_nghiem_mnist), TRANG.get(muc_a)
+    thanh_dau("Toán học trong AI", [("MNIST", mnist), ("Thời tiết", tt), ("Thực nghiệm", tn), ("Kiểm tra", kt)])
+    hero_trang_chu("Đề tài nghiên cứu", "Các mô hình toán học trong AI",
+                   "Tự cài đặt từ đầu và đối chiếu với thư viện chuẩn.",
+                   mnist, "Bắt đầu huấn luyện", tn, "Xem thực nghiệm")
+    so_lieu([(5, "module tự viết"), (2, "bài toán"), (6, "giai đoạn mỗi mô hình"), (3, "thư viện đối chiếu")])
+    gioi_thieu("Giới thiệu về đề tài", [
+        ("Mục tiêu", "Hiểu toán học đằng sau các mô hình AI."),
+        ("Cách làm", "Tự viết thư viện bằng NumPy, xây mạng nơ-ron trên đó."),
+        ("Kiểm chứng", "So sánh với scikit-learn và PyTorch."),
     ])
-    # st.subheader("Cách dùng")
-    # c1, c2, c3 = st.columns(3)
-    # c1.markdown("**1. Chọn trang**  \nDùng menu bên trái. Mỗi trang là một chức năng riêng, chỉ trang đang mở mới chạy nên không phải chờ các phần khác.")
-    # c2.markdown("**2. Chỉnh tham số**  \nTham số huấn luyện (lớp ẩn, tốc độ học, epoch, batch...) nằm ở thanh bên và được giữ lại khi bạn đổi trang.")
-    # c3.markdown("**3. Xem kết quả**  \nKhi huấn luyện, mạng nơ-ron, đường loss và chỉ số cập nhật theo từng epoch; kết quả chi tiết nằm trong các tab.")
+    tieu_de_muc("Chức năng")
+    the_dieu_huong([
+        ("Phân loại ảnh MNIST", "Nhận dạng chữ số viết tay.", mnist),
+        ("Hồi quy thời tiết", "Dự đoán thời tiết theo ngày.", tt),
+        ("Thực nghiệm so sánh", "Tự viết so với thư viện chuẩn.", tn),
+        ("Kiểm tra thư viện", "Đối chiếu từng hàm tự viết.", kt),
+    ])
+    chan_trang("Toán học trong AI", "Đề tài: Nghiên cứu các mô hình toán học sử dụng trong AI.",
+               [("Phân loại MNIST", mnist), ("Hồi quy thời tiết", tt), ("Thực nghiệm", tn), ("Kiểm tra thư viện", kt)],
+               ["Python, NumPy", "scikit-learn, SciPy", "PyTorch", "Streamlit"],
+               "© 2026 · Sinh viên: [Họ tên] · GVHD: [Tên giảng viên]")
 
 
 def muc_a():
@@ -353,8 +361,6 @@ def muc_a():
                 ten_chuan="NumPy lstsq", tab=T)
 
         # 7. Giảm chiều PCA bằng SVD
-        # Dấu của các thành phần chính có thể khác nhau giữa các cài đặt nên chỉ hiển thị + đo tốc độ,
-        # riêng độ khớp so sánh trên giá trị tuyệt đối.
         k = 2
         st.subheader(f"Giảm chiều PCA bằng phân tích SVD với k={k}")
         A_giam_chieu, vector_rieng_chon = my_la.DaiSoTuyenTinh.giam_chieu_pca_voi_svd(A, k)
@@ -615,13 +621,17 @@ CAC_TRANG = {
 
 if hasattr(st, "navigation") and hasattr(st, "Page"):
     #mỗi trang là một hàm riêng nên Streamlit tự đặt đường dẫn theo tên hàm
-    trang_hien_tai = st.navigation({
-        nhom: [st.Page(ham, title=ten, icon=bieu_tuong, default=(ham is trang_chu))
-               for ten, bieu_tuong, ham in cac_trang]
-        for nhom, cac_trang in CAC_TRANG.items()})
+    for cac_trang in CAC_TRANG.values():
+        for ten, bieu_tuong, ham in cac_trang:
+            TRANG[ham] = st.Page(ham, title=ten, icon=bieu_tuong, default=(ham is trang_chu))
+    trang_hien_tai = st.navigation({nhom: [TRANG[ham] for _, _, ham in cac_trang] for nhom, cac_trang in CAC_TRANG.items()})
+    thu_ket_qua_viec_nen()
+    with st.sidebar:
+        hien_thi_viec_nen_sidebar()
     trang_hien_tai.run()
 else:
     # Streamlit cũ chưa có st.navigation
     tat_ca = {f"{nhom} · {ten}": ham for nhom, cac_trang in CAC_TRANG.items() for ten, _, ham in cac_trang}
     chon = st.sidebar.radio("Trang", list(tat_ca))
+    thu_ket_qua_viec_nen()
     tat_ca[chon]()

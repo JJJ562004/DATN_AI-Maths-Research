@@ -2,8 +2,8 @@ import datetime
 
 import streamlit as st
 
-from src.application.giao_dien_chung import (ThanhTienDo, TrangThaiPill, hero, nhom_thong_so, o_chon, o_chu, o_ngay,
-                                              o_nhieu_chon, o_so, o_tich, the_kpi)
+from src.application.giao_dien_chung import (bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so, nut_dieu_khien,
+                                              o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich)
 from src.application.giao_dien_mo_hinh_mnist import nap_du_lieu as nap_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import NGUON, nap_du_lieu as nap_thoi_tiet
 from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, lam_sach
@@ -126,27 +126,49 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
                            file_name=f'do_hoi_tu_{tien_to}.csv', mime='text/csv', key=f'{tien_to}_tai_csv_ht')
 
 
-def chay_va_luu(khoa, kieu, d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin):
-    thanh = ThanhTienDo()
-    trang = TrangThaiPill()
-    trang.info('Đang huấn luyện lần lượt từng thư viện...')
+def chay_nen(viec, kieu, d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin):
+    # chạy trong luồng nền; trả về kết quả (trang sẽ nhận qua thu_ket_qua_viec_nen)
+    viec.bao_trang_thai.info('Đang huấn luyện lần lượt từng thư viện...')
 
     def cap_nhat(ty_le, cong=0.0, he_so=1.0):
         x = min(1.0, cong + ty_le * he_so)
-        thanh.progress(x)
-        trang.info(f'Đang chạy thực nghiệm: {100 * x:.0f}%')
+        viec.bao_tien_do.progress(x)
+        viec.bao_trang_thai.info(f'Đang chạy thực nghiệm: {100 * x:.0f}%')
 
     cac_seed = list(range(so_seed))
     ket_qua = chay_thuc_nghiem(kieu, d, cau_hinh, cac_seed, thu_vien, dong_bo,
                                tien_do=lambda x: cap_nhat(x, 0.0, 0.8 if quet else 1.0))
     ket = {'ket_qua': ket_qua, 'tong_hop': tong_hop(kieu, ket_qua, d), 'thong_tin': thong_tin}
     if quet:
-        trang.info('Đang quét nhiều tốc độ học...')
+        viec.bao_trang_thai.info('Đang quét nhiều tốc độ học...')
         ket['quet'] = quet_toc_do_hoc(kieu, d, cau_hinh, TOC_DO_HOC_QUET, thu_vien, 0, dong_bo,
                                       tien_do=lambda x: cap_nhat(x, 0.8, 0.2))
-    thanh.empty()
-    trang.success('Hoàn tất thực nghiệm')
-    st.session_state[khoa] = ket
+    return ket
+
+
+def viec_mnist(viec, du_lieu, so_anh, cau_hinh, thu_vien, so_seed, dong_bo, quet):
+    viec.bao_trang_thai.info('Đang nạp dữ liệu...')
+    X, y, X_te, y_te = nap_mnist(du_lieu)
+    d = chuan_bi_mnist(X, y, X_te, y_te, so_anh)
+    thong_tin = mo_ta(cau_hinh, thu_vien, so_seed, dong_bo,
+                      f"MNIST ({du_lieu}): {len(d['Xtr'])} ảnh huấn luyện, {len(d['Xva'])} kiểm định, {len(d['Xte'])} kiểm thử")
+    return chay_nen(viec, 'phan_loai', d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin)
+
+
+def viec_thoi_tiet(viec, tham_so_du_lieu, cau_hinh, thu_vien, so_seed, dong_bo, quet):
+    viec.bao_trang_thai.info('Đang nạp dữ liệu...')
+    df, noi_dung = nap_thoi_tiet(tham_so_du_lieu)
+    cac_cot = [c for c in CAC_COT_MAC_DINH if c in df.columns]
+    if not cac_cot:
+        raise ValueError('Không có cột số liệu thời tiết quen thuộc trong dữ liệu')
+    df, _ = lam_sach(df, cac_cot)
+    if len(df) < 365:
+        raise ValueError(f'Chỉ có {len(df)} ngày dữ liệu, cần ít nhất 365 ngày')
+    tr, va, te = chia_theo_thoi_gian(df)
+    d = chuan_bi_thoi_tiet(tr, va, te, cac_cot)
+    thong_tin = mo_ta(cau_hinh, thu_vien, so_seed, dong_bo,
+                      f'{noi_dung}: {len(tr)} ngày huấn luyện, {len(va)} kiểm định, {len(te)} kiểm thử')
+    return chay_nen(viec, 'hoi_quy', d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin)
 
 
 def mo_ta(cau_hinh, thu_vien, so_seed, dong_bo, phan_dau):
@@ -170,16 +192,11 @@ def hien_thi_thuc_nghiem_mnist():
         cau_hinh = doc_cau_hinh('tn_mn', 'relu', '64', 0.05, 20)
         thu_vien, so_seed, dong_bo, quet = doc_tuy_chon_thu_vien('tn_mn')
         st.divider()
-        chay = st.button('▶ Chạy thực nghiệm', type='primary', key='tn_mn_chay', disabled=cau_hinh is None)
+        chay = nut_dieu_khien('viec_tn_mnist', 'tn_mn_chay', cau_hinh is not None, '▶ Chạy thực nghiệm')
     if cau_hinh is not None and chay:
-        try:
-            X, y, X_te, y_te = nap_mnist(du_lieu)
-            d = chuan_bi_mnist(X, y, X_te, y_te, so_anh)
-            thong_tin = mo_ta(cau_hinh, thu_vien, so_seed, dong_bo,
-                              f"MNIST ({du_lieu}): {len(d['Xtr'])} ảnh huấn luyện, {len(d['Xva'])} kiểm định, {len(d['Xte'])} kiểm thử")
-            chay_va_luu(KHOA_MNIST, 'phan_loai', d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin)
-        except Exception as loi:
-            st.error(f'Không chạy được: {loi}')
+        bat_dau_viec('viec_tn_mnist', 'thực nghiệm MNIST',
+                     lambda viec: viec_mnist(viec, du_lieu, so_anh, cau_hinh, thu_vien, so_seed, dong_bo, quet))
+    hien_thi_tien_trinh('viec_tn_mnist')
     ket = st.session_state.get(KHOA_MNIST)
     if ket is None:
         st.info('Chọn cấu hình ở thanh bên rồi bấm "Chạy thực nghiệm".')
@@ -206,24 +223,12 @@ def hien_thi_thuc_nghiem_thoi_tiet():
         cau_hinh = doc_cau_hinh('tn_tt', 'tanh', '32,16', 0.01, 60)
         thu_vien, so_seed, dong_bo, quet = doc_tuy_chon_thu_vien('tn_tt')
         st.divider()
-        chay = st.button('▶ Chạy thực nghiệm', type='primary', key='tn_tt_chay', disabled=cau_hinh is None)
+        chay = nut_dieu_khien('viec_tn_thoi_tiet', 'tn_tt_chay', cau_hinh is not None, '▶ Chạy thực nghiệm')
     if cau_hinh is not None and chay:
-        try:
-            df, noi_dung = nap_thoi_tiet({'nguon': nguon, 'thanh_pho': thanh_pho, 'tu_ngay': tu_ngay,
-                                          'den_ngay': den_ngay, 'tep': tep})
-            cac_cot = [c for c in CAC_COT_MAC_DINH if c in df.columns]
-            if not cac_cot:
-                raise ValueError('Không có cột số liệu thời tiết quen thuộc trong dữ liệu')
-            df, _ = lam_sach(df, cac_cot)
-            if len(df) < 365:
-                raise ValueError(f'Chỉ có {len(df)} ngày dữ liệu, cần ít nhất 365 ngày')
-            tr, va, te = chia_theo_thoi_gian(df)
-            d = chuan_bi_thoi_tiet(tr, va, te, cac_cot)
-            thong_tin = mo_ta(cau_hinh, thu_vien, so_seed, dong_bo,
-                              f'{noi_dung}: {len(tr)} ngày huấn luyện, {len(va)} kiểm định, {len(te)} kiểm thử')
-            chay_va_luu(KHOA_TT, 'hoi_quy', d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin)
-        except Exception as loi:
-            st.error(f'Không chạy được: {loi}')
+        du_lieu_tt = {'nguon': nguon, 'thanh_pho': thanh_pho, 'tu_ngay': tu_ngay, 'den_ngay': den_ngay, 'tep': tep}
+        bat_dau_viec('viec_tn_thoi_tiet', 'thực nghiệm thời tiết',
+                     lambda viec: viec_thoi_tiet(viec, du_lieu_tt, cau_hinh, thu_vien, so_seed, dong_bo, quet))
+    hien_thi_tien_trinh('viec_tn_thoi_tiet')
     ket = st.session_state.get(KHOA_TT)
     if ket is None:
         st.info('Chọn nguồn dữ liệu và cấu hình ở thanh bên rồi bấm "Chạy thực nghiệm".')
