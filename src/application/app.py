@@ -24,7 +24,7 @@ import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 
 from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
-from src.application.giao_dien_chung import ap_dung_giao_dien, chan_trang, gioi_thieu, hero, hero_trang_chu,hien_thi_viec_nen_sidebar, so_lieu, the_dieu_huong, thanh_dau,thu_ket_qua_viec_nen, tieu_de_muc
+from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, hero, hien_thi_viec_nen_sidebar,the_dieu_huong, thu_ket_qua_viec_nen
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
 
@@ -159,34 +159,23 @@ def so_sanh(ten, ham_tu_viet, ham_chuan, so_khop=None, so_lan=100,
 
 # ----------------------------------------------------------------------------- các trang
 def trang_chu():
-    mnist, tt = TRANG.get(trang_mnist_huan_luyen), TRANG.get(trang_thoi_tiet_huan_luyen)
-    tn, kt = TRANG.get(trang_thuc_nghiem_mnist), TRANG.get(muc_a)
-    thanh_dau("Toán học trong AI", [("MNIST", mnist), ("Thời tiết", tt), ("Thực nghiệm", tn), ("Kiểm tra", kt)])
-    hero_trang_chu("Đề tài nghiên cứu", "Các mô hình toán học trong AI",
-                   "Tự cài đặt từ đầu và đối chiếu với thư viện chuẩn.",
-                   mnist, "Bắt đầu huấn luyện", tn, "Xem thực nghiệm")
-    so_lieu([(5, "module tự viết"), (2, "bài toán"), (6, "giai đoạn mỗi mô hình"), (3, "thư viện đối chiếu")])
-    gioi_thieu("Giới thiệu về đề tài", [
-        ("Mục tiêu", "Hiểu toán học đằng sau các mô hình AI."),
-        ("Cách làm", "Tự viết thư viện bằng NumPy, xây mạng nơ-ron trên đó."),
-        ("Kiểm chứng", "So sánh với scikit-learn và PyTorch."),
-    ])
-    tieu_de_muc("Chức năng")
+    hero("Đề tài nghiên cứu các mô hình toán học trong AI",
+        "Tự cài đặt từ đầu bằng NumPy và đối chiếu với scikit-learn, PyTorch.",
+        ["MNIST", "Thời tiết", "Thực nghiệm"], nhan="Trực quan hóa", lon=True)
+
+    buoc_thuc_hien([("Chọn tham số", "Chỉnh ở thanh bên."),
+                    ("Huấn luyện", "Xem mạng và loss chuyển động."),
+                    ("So sánh", "Tự viết so với thư viện chuẩn.")])
     the_dieu_huong([
-        ("Phân loại ảnh MNIST", "Nhận dạng chữ số viết tay.", mnist),
-        ("Hồi quy thời tiết", "Dự đoán thời tiết theo ngày.", tt),
-        ("Thực nghiệm so sánh", "Tự viết so với thư viện chuẩn.", tn),
-        ("Kiểm tra thư viện", "Đối chiếu từng hàm tự viết.", kt),
+        ("Phân loại ảnh MNIST", "Nhận dạng chữ số viết tay.", TRANG.get(trang_mnist_huan_luyen)),
+        ("Hồi quy thời tiết", "Dự đoán thời tiết theo ngày.", TRANG.get(trang_thoi_tiet_huan_luyen)),
+        ("Thực nghiệm so sánh", "Tự viết so với thư viện chuẩn.", TRANG.get(trang_thuc_nghiem_mnist)),
+        ("Kiểm tra thư viện", "Đối chiếu từng hàm tự viết.", TRANG.get(kiem_tra_cac_ham_tu_viet)),
     ])
-    chan_trang("Toán học trong AI", "Đề tài: Nghiên cứu các mô hình toán học sử dụng trong AI.",
-               [("Phân loại MNIST", mnist), ("Hồi quy thời tiết", tt), ("Thực nghiệm", tn), ("Kiểm tra thư viện", kt)],
-               ["Python, NumPy", "scikit-learn, SciPy", "PyTorch", "Streamlit"],
-               "© 2026 · Sinh viên: [Họ tên] · GVHD: [Tên giảng viên]")
 
-
-def muc_a():
+def kiem_tra_cac_ham_tu_viet():
     hero("Kiểm tra thư viện tự viết",
-         "Mỗi tab kiểm tra một file trong script_from_scratch: kết quả so với thư viện chuẩn, độ khớp và tốc độ.",
+         "Đối chiếu từng hàm tự viết với thư viện chuẩn, đo tốc độ và độ khớp.",
          ["Giải tích", "Tối ưu", "Đại số tuyến tính", "Xác suất", "Thống kê"])
     BANG_TONG_HOP.clear()
     with st.sidebar:
@@ -612,26 +601,26 @@ def trang_thuc_nghiem_thoi_tiet():
 
 
 CAC_TRANG = {
-    "Tổng quan": [("Trang chủ", "🏠", trang_chu)],
-    "Phân loại ảnh (MNIST)": [("Huấn luyện", "⚙️", trang_mnist_huan_luyen), ("Dự đoán ảnh", "🖼️", trang_mnist_du_doan)],
-    "Hồi quy thời tiết": [("Huấn luyện", "⚙️", trang_thoi_tiet_huan_luyen), ("Dự đoán", "📅", trang_thoi_tiet_du_doan)],
-    "Thực nghiệm so sánh": [("MNIST", "📊", trang_thuc_nghiem_mnist), ("Thời tiết", "🌡️", trang_thuc_nghiem_thoi_tiet)],
-    "Kiểm tra thư viện": [("Các hàm tự viết", "🧪", muc_a)],
+    "Tổng quan": [("Trang chủ", trang_chu)],
+    "Phân loại ảnh (MNIST)": [("Huấn luyện", trang_mnist_huan_luyen), ("Dự đoán ảnh", trang_mnist_du_doan)],
+    "Hồi quy thời tiết": [("Huấn luyện", trang_thoi_tiet_huan_luyen), ("Dự đoán", trang_thoi_tiet_du_doan)],
+    "Thực nghiệm so sánh": [("MNIST", trang_thuc_nghiem_mnist), ("Thời tiết", trang_thuc_nghiem_thoi_tiet)],
+    "Kiểm tra thư viện": [("Các hàm tự viết", kiem_tra_cac_ham_tu_viet)],
 }
 
 if hasattr(st, "navigation") and hasattr(st, "Page"):
     #mỗi trang là một hàm riêng nên Streamlit tự đặt đường dẫn theo tên hàm
     for cac_trang in CAC_TRANG.values():
-        for ten, bieu_tuong, ham in cac_trang:
-            TRANG[ham] = st.Page(ham, title=ten, icon=bieu_tuong, default=(ham is trang_chu))
-    trang_hien_tai = st.navigation({nhom: [TRANG[ham] for _, _, ham in cac_trang] for nhom, cac_trang in CAC_TRANG.items()})
+        for ten, ham in cac_trang:
+            TRANG[ham] = st.Page(ham, title=ten, default=(ham is trang_chu))
+    trang_hien_tai = st.navigation({nhom: [TRANG[ham] for _, ham in cac_trang] for nhom, cac_trang in CAC_TRANG.items()})
     thu_ket_qua_viec_nen()
     with st.sidebar:
         hien_thi_viec_nen_sidebar()
     trang_hien_tai.run()
 else:
     # Streamlit cũ chưa có st.navigation
-    tat_ca = {f"{nhom} · {ten}": ham for nhom, cac_trang in CAC_TRANG.items() for ten, _, ham in cac_trang}
+    tat_ca = {f"{nhom} · {ten}": ham for nhom, cac_trang in CAC_TRANG.items() for ten, ham in cac_trang}
     chon = st.sidebar.radio("Trang", list(tat_ca))
     thu_ket_qua_viec_nen()
     tat_ca[chon]()

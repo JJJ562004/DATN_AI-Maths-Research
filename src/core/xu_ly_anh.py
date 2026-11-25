@@ -5,7 +5,6 @@ from PIL import Image
 def mo_anh(tep):
     anh = Image.open(tep)
     if anh.mode in ('RGBA', 'LA', 'P'):
-        # ảnh nền trong suốt: dán lên nền trắng để không bị coi là nền đen
         anh = anh.convert('RGBA')
         nen = Image.new('RGBA', anh.size, (255, 255, 255, 255))
         anh = Image.alpha_composite(nen, anh)
@@ -38,7 +37,6 @@ def cat_chu_so(xam, ty_le_nguong=0.1):
 
 
 def dat_vao_khung(chu_so, canh, ty_le=20 / 28):
-    # giống MNIST: chữ số thu nhỏ vừa khung 20x20 rồi đặt giữa khung 28x28 theo khối tâm
     canh_chu = max(1, int(round(canh * ty_le)))
     cao, rong = chu_so.shape
     he_so = canh_chu / max(cao, rong)
@@ -67,7 +65,6 @@ def dat_vao_khung(chu_so, canh, ty_le=20 / 28):
 
 
 def ty_le_chu_so(canh):
-    # MNIST (28x28): chữ số nằm trong khung 20x20 ở giữa. Bộ digits (8x8): chữ số cao kín cả khung.
     return 1.0 if canh <= 8 else 20 / 28
 
 

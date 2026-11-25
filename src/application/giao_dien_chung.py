@@ -24,88 +24,42 @@ def nhom_thong_so(ten):
     st.markdown(f'<div class="nhom-thong-so">{html.escape(ten)}</div>', unsafe_allow_html=True)
 
 
-def hero(tieu_de, mo_ta, huy_hieu=()):
-    nhan = ''.join(f'<span class="huy-hieu">{html.escape(h)}</span>' for h in huy_hieu)
-    st.markdown(f'<div class="hero"><h1>{html.escape(tieu_de)}</h1><p>{html.escape(mo_ta)}</p>{nhan}</div>', unsafe_allow_html=True)
-
+def hero(tieu_de, mo_ta, huy_hieu=(), nhan='', lon=False):
+    huy = ''.join(f'<span class="huy-hieu">{html.escape(h)}</span>' for h in huy_hieu)
+    dau = f'<span class="nhan-nho">{html.escape(nhan)}</span>' if nhan else ''
+    lop = 'hero hero-lon' if lon else 'hero'
+    st.markdown(f'<div class="{lop}">{dau}<h1>{html.escape(tieu_de)}</h1><p>{html.escape(mo_ta)}</p>{huy}</div>',
+                unsafe_allow_html=True)
 
 def luoi_the(cac_the):
     # grid cho cac_the: danh sách (biểu tượng, tiêu đề, mô tả)
     st.markdown('<div class="luoi-the">' + ''.join(
         f'<div class="the"><div class="bieu-tuong">{b}</div><h4>{html.escape(t)}</h4><p>{html.escape(m)}</p></div>'
         for b, t, m in cac_the) + '</div>', unsafe_allow_html=True)
-
-
-def gioi_thieu(tieu_de, cac_y):
-    # cac_y: danh sách (nhãn, nội dung ngắn)
-    st.markdown(f'<div class="gioi-thieu"><div class="tieu-de">{html.escape(tieu_de)}</div></div>', unsafe_allow_html=True)
-    for cot, (nhan, nd) in zip(st.columns(len(cac_y)), cac_y):
-        cot.markdown(f'<div class="gt-o"><div class="nhan">{html.escape(nhan)}</div><div class="nd">{html.escape(nd)}</div></div>',
-                     unsafe_allow_html=True)
+def buoc_thuc_hien(cac_buoc):
+    # cac_buoc: [(tên, mô tả ngắn)]
+    for cot, (i, (ten, mo_ta)) in zip(st.columns(len(cac_buoc)), enumerate(cac_buoc, 1)):
+        cot.markdown(f'<div class="buoc"><div class="so">{i}</div><div><div class="ten">{html.escape(ten)}</div>'
+                     f'<div class="mo-ta">{html.escape(mo_ta)}</div></div></div>', unsafe_allow_html=True)
 
 
 def the_dieu_huong(cac_the):
-    # cac_the: danh sách (tiêu đề, mô tả ngắn, trang)
+    # cac_the:(tiêu đề, mô tả ngắn, trang)
     for i in range(0, len(cac_the), 2):
         for cot, (tieu_de, mo_ta, trang) in zip(st.columns(2), cac_the[i:i + 2]):
-            with cot:
-                with st.container(border=True):
-                    st.markdown(f'<div class="the-don"><div class="ten">{html.escape(tieu_de)}</div>'
-                                f'<div class="mo-ta">{html.escape(mo_ta)}</div></div>', unsafe_allow_html=True)
-                    if trang is not None and hasattr(st, 'page_link'):
-                        st.page_link(trang, label='Mở trang')
-
-def khung(khoa):
-    try:
-        return st.container(key=khoa)
-    except TypeError:
-        return st.container()
-    
-def thanh_dau(ten, cac_lien_ket):
-    #header: tên, các liên kết
-    #cac_lien_ket: [(nhãn, trang)]
-    with khung('thanh-dau'):
-        cot = st.columns([3] + [1.3] * len(cac_lien_ket), vertical_alignment='center')
-        cot[0].markdown(f'<div class="logo-dau"><span class="logo">{TONG_QUAN_ICON}</span><b>{html.escape(ten)}</b></div>', unsafe_allow_html=True)
-
-        for c, (nhan, trang) in zip(cot[1:], cac_lien_ket):
-            if trang is not None:
-                c.page_link(trang, label=nhan)
-
-def hero_trang_chu(nhan, tieu_de, mo_ta, trang_chinh, nhan_chinh, trang_phu, nhan_phu):
-    st.markdown(f'<div class="hero-lon"><span class="nhan-nho">{html.escape(nhan)}</span><h1>{html.escape(tieu_de)}</h1>'
-                f'<p>{html.escape(mo_ta)}</p></div>', unsafe_allow_html=True)
-    _, c1, c2, _ = st.columns([2.5, 1.3, 1.3, 2.5])
-    with c1, khung('cta_chinh'):
-        if trang_chinh is not None:
-            st.page_link(trang_chinh, label=nhan_chinh)
-    with c2:
-        if trang_phu is not None:
-            st.page_link(trang_phu, label=nhan_phu)
-
-def so_lieu(cac_so):
-    #cac_so: [(số,  nhãn)]
-    st.markdown('<div class="dai-so">' + ''.join(
-        f'<div class="so">{html.escape(str(s))}</div><div class ="nhan">{html.escape(str(n))}</div>' for s, n in cac_so)
-                + '</div>', unsafe_allow_html=True)
-def tieu_de_muc(ten):
-    st.markdown(f'<div class="muc-tieu-de">{html.escape(ten)}</div>', unsafe_allow_html=True)
-
-def chan_trang(ten, mo_ta, cac_lien_ket, cong_nghe, ban_quyen):
-    #footer: tên, mô tả, các liên kết, công nghệ, bản quyền
-    st.markdown('<div class="class-chan-trang"></div>', unsafe_allow_html=True)
-    with khung('chan-trang'):
-        c1, c2, c3 = st.columns([2.2, 1.2, 1.4])
-        c1.markdown(f'<div class="chan-tieu-de">{html.escape(ten)}</div><div class="chan-mo-ta">{html.escape(mo_ta)}</div>', unsafe_allow_html=True)
-    
-        with c2:
-            c2.markdown('<div class="chan-tieu-de">Trang</div>', unsafe_allow_html=True)
-            for nhan, trang in cac_lien_ket:
+            with cot, st.container(border=True):
+                st.markdown(f'<div class="the-don"><div class="ten">{html.escape(tieu_de)}</div>'
+                            f'<div class="mo-ta">{html.escape(mo_ta)}</div></div>', unsafe_allow_html=True)
                 if trang is not None:
-                    st.page_link(trang, label=nhan)
-        c3.markdown('<div class="chan-tieu-de">Công nghệ</div><div class="chan-cn">' + '<br>'.join(map(html.escape, cong_nghe))
-                    + '</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="chan-ban-quyen">{html.escape(ban_quyen)}</div>', unsafe_allow_html=True)
+                    st.page_link(trang, label='Mở trang', icon=':material/arrow_forward:')
+
+# def gioi_thieu(tieu_de, cac_y):
+#     # cac_y: danh sách (nhãn, nội dung ngắn)
+#     st.markdown(f'<div class="gioi-thieu"><div class="tieu-de">{html.escape(tieu_de)}</div></div>', unsafe_allow_html=True)
+#     for cot, (nhan, nd) in zip(st.columns(len(cac_y)), cac_y):
+#         cot.markdown(f'<div class="gt-o"><div class="nhan">{html.escape(nhan)}</div><div class="nd">{html.escape(nd)}</div></div>',
+#                      unsafe_allow_html=True)
+
     
 def the_kpi(cac_the):
     # cac_the: danh sách (nhãn, giá trị, ghi chú)

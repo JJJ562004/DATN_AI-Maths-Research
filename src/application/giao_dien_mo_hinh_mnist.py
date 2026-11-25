@@ -6,11 +6,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.application.giao_dien_chung import (ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,
-                                              nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi)
-from src.application.main_mnist import DUONG_DAN_LUU
-from src.application.giai_thich import (SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,
-                                        hien_thi_buoc_cap_nhat, hien_thi_no_ron)
+from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,hien_thi_buoc_cap_nhat, hien_thi_no_ron
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
@@ -20,6 +17,7 @@ from src.core.xu_ly_anh import xu_ly_anh_nguoi_dung
 from src.script_from_scratch.calculus_modules.calculus import softmax
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
 
+DUONG_DAN_LUU = 'models/mo_hinh_mnist_da_luu.pkl'
 SO_LOP = 10
 TEN_GIAI_DOAN = {'b1': 'Giai đoạn 1', 'b2': 'Giai đoạn 2', 'b3': 'Giai đoạn 3', 'b4': 'Giai đoạn 4',
                  'b5': 'Giai đoạn 5', 'b6': 'Giai đoạn 6'}
@@ -564,8 +562,7 @@ def hien_thi_ket_qua(kq):
 
 def hien_thi_huan_luyen_mnist():
     hero('Huấn luyện mạng nơ-ron nhận dạng chữ số',
-         'Chỉnh tham số ở thanh bên trái rồi bấm Bắt đầu. Huấn luyện chạy nền nên bạn có thể sang trang khác mà không mất tiến độ; '
-         'khi xong, kết quả của 6 giai đoạn nằm trong các tab.',
+         """Giới thiệu MNIST: MNIST (Modified National Institute of Standards and Technology) là tập dữ liệu gồm 70.000 ảnh chữ số viết tay (0-9) với kích thước 28x28 pixel, được chia thành 60.000 ảnh huấn luyện và 10.000 ảnh kiểm thử. Mỗi ảnh là một ma trận 2D với giá trị pixel từ 0 (đen) đến 255 (trắng). Tập dữ liệu này thường được sử dụng để đánh giá các thuật toán học máy, đặc biệt là trong lĩnh vực nhận dạng hình ảnh.""",
          ['MLP tự viết', 'SGD + momentum', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()

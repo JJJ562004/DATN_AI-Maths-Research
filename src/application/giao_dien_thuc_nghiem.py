@@ -2,13 +2,11 @@ import datetime
 
 import streamlit as st
 
-from src.application.giao_dien_chung import (bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so, nut_dieu_khien,
-                                              o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich)
+from src.application.giao_dien_chung import bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so, nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import nap_du_lieu as nap_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import NGUON, nap_du_lieu as nap_thoi_tiet
 from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, lam_sach
-from src.core.thuc_nghiem import (TEN_TV, bang_dai, chay_thuc_nghiem, chuan_bi_mnist, chuan_bi_thoi_tiet,
-                                  quet_toc_do_hoc, tong_hop, ve_hinh_png)
+from src.core.thuc_nghiem import TEN_TV, bang_dai, chay_thuc_nghiem, chuan_bi_mnist, chuan_bi_thoi_tiet,quet_toc_do_hoc, tong_hop, ve_hinh_png
 
 KHOA_MNIST = 'kq_tn_mnist'
 KHOA_TT = 'kq_tn_thoi_tiet'
@@ -181,8 +179,8 @@ def mo_ta(cau_hinh, thu_vien, so_seed, dong_bo, phan_dau):
 # ----------------------------------------------------------------------------- MNIST
 def hien_thi_thuc_nghiem_mnist():
     hero('Thực nghiệm MNIST: thư viện tự viết so với thư viện tiêu chuẩn',
-         'Cùng dữ liệu đã chuẩn hoá, cùng kiến trúc, tốc độ học, momentum, batch và số epoch; huấn luyện lại từ đầu bằng từng '
-         'thư viện rồi so sánh đường hội tụ và độ chính xác. Tham số nằm ở thanh bên trái.',
+         'Cùng dữ liệu đã chuẩn hoá và các tham số, huấn luyện lại từ đầu '
+         'và so sánh.',
          ['Độ hội tụ', 'Độ chính xác', 'Xuất đồ thị'])
     with st.sidebar:
         nhom_thong_so('Dữ liệu')
@@ -207,8 +205,7 @@ def hien_thi_thuc_nghiem_mnist():
 # ----------------------------------------------------------------------------- thời tiết
 def hien_thi_thuc_nghiem_thoi_tiet():
     hero('Thực nghiệm thời tiết: thư viện tự viết so với thư viện tiêu chuẩn',
-         'Hồi quy nhiều đầu ra (ngày trong năm → nhiệt độ, lượng mưa, gió). Cùng dữ liệu đã chuẩn hoá, cùng cấu hình; huấn luyện '
-         'lại từ đầu bằng từng thư viện rồi so sánh đường hội tụ và sai số.',
+         """Hồi quy nhiều đầu ra (ngày trong năm, nhiệt độ, lượng mưa, gió). Huấn luyện lại từ đầu và so sánh.""",
          ['Độ hội tụ', 'RMSE / MAE / R²', 'Xuất đồ thị'])
     hom_nay = datetime.date.today()
     with st.sidebar:

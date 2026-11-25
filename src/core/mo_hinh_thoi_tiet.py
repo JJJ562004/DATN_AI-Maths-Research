@@ -18,7 +18,6 @@ TEN_MO_HINH = {
 
 
 class ChuanHoaThoiTiet:
-    # đặc trưng: z-score. Mục tiêu: log(1 + x) cho cột lượng mưa (rất lệch), rồi z-score
     def __init__(self, cac_cot, so_hoa_ba=3):
         self.cac_cot = list(cac_cot)
         self.so_hoa_ba = so_hoa_ba
@@ -114,7 +113,7 @@ class KhiHau:
 
 
 class HoiQuyTuyenTinh:
-    # y = w^T x: dùng đúng công thức MLE / MAP có sẵn trong thư viện tự viết (statistic.py)
+    # y = w^T x
     def __init__(self, cac_cot, so_hoa_ba=3, he_so_lambda=0.0):
         self.cac_cot = list(cac_cot)
         self.so_hoa_ba = so_hoa_ba

@@ -1,23 +1,21 @@
 import datetime
+import pickle
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.application.giao_dien_chung import (ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,
-                                              nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich)
+from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
-from src.application.giai_thich import (SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,
-                                        hien_thi_no_ron)
-from src.application.main_thoi_tiet import DUONG_DAN_LUU, luu_mo_hinh, tai_mo_hinh
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,hien_thi_no_ron
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
-from src.core.du_lieu_thoi_tiet import (CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,
-                                        ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong)
+from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong
 from src.core.mo_hinh_mnist import LopDense, MoHinhTuanTu
-from src.core.mo_hinh_thoi_tiet import (KhiHau, MoHinhThoiTiet, TEN_MO_HINH, bang_chi_so, du_doan_cac_mo_hinh)
+from src.core.mo_hinh_thoi_tiet import KhiHau, MoHinhThoiTiet, TEN_MO_HINH, bang_chi_so, du_doan_cac_mo_hinh
 from src.script_from_scratch.calculus_modules.calculus import MSELoss
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
 
+DUONG_DAN_LUU = 'models/mo_hinh_thoi_tiet.pkl'
 KHOA = 'kq_thoi_tiet'
 TEN_GIAI_DOAN = {'b1': 'Giai đoạn 1', 'b2': 'Giai đoạn 2', 'b3': 'Giai đoạn 3', 'b4': 'Giai đoạn 4',
                  'b5': 'Giai đoạn 5', 'b6': 'Giai đoạn 6'}
@@ -27,6 +25,19 @@ NGUON = {'open_meteo': 'Open-Meteo (tải tự động, cần mạng)',
 
 
 # ----------------------------------------------------------------------------- tab huấn luyện (mục C)
+def luu_mo_hinh(mo_hinh, du_lieu, thong_tin, duong_dan=DUONG_DAN_LUU):
+    import os
+    thu_muc = os.path.dirname(duong_dan)
+    if thu_muc:
+        os.makedirs(thu_muc, exist_ok=True)
+    with open(duong_dan, 'wb') as f:
+        pickle.dump({'mo_hinh': mo_hinh, 'du_lieu': du_lieu, 'thong_tin': thong_tin}, f)
+
+
+def tai_mo_hinh(duong_dan=DUONG_DAN_LUU):
+    with open(duong_dan, 'rb') as f:
+        return pickle.load(f)
+    
 def doc_cau_hinh():
     hom_nay = datetime.date.today()
     nhom_thong_so('Dữ liệu')
@@ -479,8 +490,7 @@ def hien_thi_ket_qua(kq):
 
 def hien_thi_huan_luyen_thoi_tiet():
     hero('Huấn luyện mô hình dự đoán thời tiết',
-         'Bài toán hồi quy: đầu vào là ngày trong năm, đầu ra là nhiều đại lượng thời tiết cùng lúc. Chỉnh tham số ở thanh bên '
-         'trái; huấn luyện chạy nền nên bạn có thể sang trang khác mà không mất tiến độ.',
+         """Giới thiệu bài toán hồi quy: dự đoán các đại lượng thời tiết (nhiệt độ, lượng mưa, gió) theo ngày trong năm với mô hình hồi quy dùng mạng nơ-ron """,
          ['Hồi quy nhiều đầu ra', 'Đặc trưng sin/cos', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()

@@ -29,24 +29,40 @@ div[data-testid="stMetric"] { background:var(--nen-the); border:1px solid var(--
   transition: transform .15s ease, box-shadow .15s ease; }
 div[data-testid="stMetric"]:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(0,0,0,.10); }
 
-/* tab dạng viên thuốc */
-.stTabs [data-baseweb="tab-list"] { gap:6px; flex-wrap:wrap; border-bottom:none; }
-.stTabs [data-baseweb="tab"] { border-radius:999px; padding:6px 16px; height:auto; background:var(--nen-the); border:1px solid var(--vien); }
-.stTabs [aria-selected="true"] { background:var(--mau-chinh) !important; color:#fff !important; border-color:var(--mau-chinh); }
-.stTabs [aria-selected="true"] p { color:#fff !important; }
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none; }
-div[data-testid="stDataFrame"] { border-radius:12px; overflow:hidden; border:1px solid var(--vien); }
-div[data-testid="stExpander"] { border-radius:12px; }
+/* ---- tab dạng viên thuốc ---- */
+[data-testid="stTabs"] [data-baseweb="tab-list"], .stTabs [data-baseweb="tab-list"] {
+  gap:8px; flex-wrap:wrap; border-bottom:none; padding:6px 0 12px}
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] {display:none !important}
+[data-baseweb="tab"] {height:auto; padding:.5rem 1.15rem; border-radius:999px; background:rgba(128,128,128,.08);
+  border:1px solid rgba(128,128,128,.22); transition:all .15s}
+[data-baseweb="tab"]:hover {background:rgba(20,184,166,.14); border-color:#14B8A6}
+[data-baseweb="tab"] p {font-size:.9rem; font-weight:600; margin:0}
+[data-baseweb="tab"][aria-selected="true"] {background:#0F766E; border-color:#0F766E; box-shadow:0 4px 12px rgba(15,118,110,.3)}
+[data-baseweb="tab"][aria-selected="true"] p {color:#fff !important}
 
-/* banner đầu trang */
-.hero { border-radius:20px; padding:26px 30px; margin-bottom:18px; color:#fff;
-  background:linear-gradient(120deg,#0F766E 0%,#14B8A6 55%,#38BDF8 100%); background-size:200% 200%; animation: troi 12s ease infinite;
-  box-shadow:0 10px 30px rgba(15,118,110,.28); }
-.hero h1 { margin:0 0 6px 0; font-size:1.75rem; font-weight:750; color:#fff; padding:0; }
-.hero p { margin:0 0 12px 0; opacity:.92; font-size:.98rem; max-width:900px; }
-.hero .huy-hieu { display:inline-block; margin:0 8px 6px 0; padding:3px 12px; border-radius:999px; font-size:.78rem; font-weight:600;
-  background:rgba(255,255,255,.20); border:1px solid rgba(255,255,255,.35); }
-@keyframes troi { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+/* hero dùng chung cho mọi trang */
+.hero {position:relative; overflow:hidden; text-align:center; padding:2.2rem 1.5rem 2rem; margin-bottom:1.2rem;
+  border-radius:20px; background:linear-gradient(135deg,#0F766E 0%,#14B8A6 100%); box-shadow:0 10px 28px rgba(15,118,110,.22)}
+.hero::before, .hero::after {content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.10)}
+.hero::before {width:260px; height:260px; top:-120px; right:-70px}
+.hero::after {width:180px; height:180px; bottom:-90px; left:-50px}
+.hero > * {position:relative; z-index:1}
+.hero .nhan-nho {display:inline-block; font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:#fff; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); padding:.3rem .9rem; border-radius:999px}
+.hero h1 {color:#fff !important; font-size:2rem !important; line-height:1.2; font-weight:800;
+  margin:.4rem 0 .5rem !important; padding:0 !important}
+.hero p {color:rgba(255,255,255,.9) !important; font-size:1rem; max-width:720px; margin:0 auto .8rem}
+.hero .huy-hieu {display:inline-block; margin:.25rem .3rem 0; padding:.3rem .9rem; border-radius:999px; font-size:.82rem;
+  font-weight:600; line-height:1.2; background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35)}
+
+/* hero bản lớn cho trang chủ */
+.hero.hero-lon {padding:4rem 2rem 3.5rem; margin-bottom:1.5rem; border-radius:24px; box-shadow:0 12px 32px rgba(15,118,110,.25)}
+.hero.hero-lon::before {width:320px; height:320px; top:-140px; right:-80px}
+.hero.hero-lon::after {width:220px; height:220px; bottom:-110px; left:-60px}
+.hero.hero-lon h1 {font-size:3.2rem !important; margin:1rem 0 .6rem !important}
+.hero.hero-lon p {font-size:1.15rem; max-width:640px; margin-bottom:1.2rem}
+@media (max-width:760px) {.hero {padding:1.6rem 1rem} .hero h1 {font-size:1.6rem !important}
+  .hero.hero-lon {padding:2.5rem 1rem} .hero.hero-lon h1 {font-size:2.1rem !important}}
 
 /* thẻ chức năng trang tổng quan */
 .luoi-the { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:6px 0 18px 0; }
@@ -107,24 +123,10 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.the-chuc-nang) a::after { c
 """
 
 CSS_TRANG_CHU = '''
-/* bỏ biểu tượng liên kết hiện cạnh tiêu đề */
-[data-testid="stHeaderActionElements"], .stHeading a, h1 a, h2 a, h3 a, h4 a, [data-testid="StyledLinkIconContainer"] svg {display:none !important}
-.gioi-thieu {border-left:4px solid #14B8A6; padding:2px 0 2px 14px; margin:6px 0 14px 0}
-.gioi-thieu .tieu-de {font-size:1.05rem; font-weight:700}
-.gt-o {padding:4px 2px}
-.gt-o .nhan {font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#14B8A6}
-.gt-o .nd {font-size:.95rem; margin-top:2px}
-.the-don {padding:2px 0 8px 0}
-.the-don .ten {font-size:1.1rem; font-weight:700}
-.the-don .mo-ta {font-size:.9rem; opacity:.75; margin-top:2px}
+/* bỏ biểu tượng liên kết cạnh tiêu đề */
+[data-testid="stHeaderActionElements"], .stHeading a, h1 a, h2 a, h3 a, h4 a {display:none !important}
 
-/* nút "Mở trang" dạng hộp */
-[data-testid="stPageLink"] a {display:flex; justify-content:center; align-items:center; border:1.5px solid #14B8A6;
-  border-radius:10px; padding:.55rem 1rem; background:rgba(20,184,166,.08); text-decoration:none; transition:all .15s}
-[data-testid="stPageLink"] a:hover {background:#0F766E; border-color:#0F766E}
-[data-testid="stPageLink"] a:hover * {color:#fff !important}
-[data-testid="stPageLink"] a p {font-weight:600; margin:0}
-/* ---- nút mở sidebar dạng "☰ Menu" ---- */
+/* nút mở sidebar dạng "Menu" */
 [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {
   position:fixed !important; top:.8rem; left:.8rem; z-index:1000002; pointer-events:auto;
   background:#0F766E !important; color:#fff !important; border-radius:999px; padding:.3rem .9rem .3rem .6rem;
@@ -134,38 +136,56 @@ CSS_TRANG_CHU = '''
 [data-testid="collapsedControl"] *, [data-testid="stSidebarCollapsedControl"] *, [data-testid="stExpandSidebarButton"] * {
   color:#fff !important; fill:#fff !important}
 header[data-testid="stHeader"] {background:transparent; pointer-events:none}
-[data-testid="stToolbar"], [data-testid="stDecoration"] {display:none}
+[data-testid="stDecoration"], [data-testid="stToolbarActions"], [data-testid="stMainMenu"],
+[data-testid="stAppDeployButton"], .stDeployButton {display:none}
 
-/* ---- thanh đầu trang ---- */
-.st-key-thanh_dau {position:sticky; top:0; z-index:999; padding:.5rem 0 .5rem 5.5rem; margin-bottom:1rem;
-  background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid rgba(128,128,128,.2)}
-@media (prefers-color-scheme: dark) {.st-key-thanh_dau {background:rgba(14,17,23,.92)}}
-.logo-dau {display:flex; align-items:center; gap:.6rem; font-size:1.05rem}
-.logo-dau .logo {width:30px; height:30px; display:inline-flex}
-.st-key-thanh_dau [data-testid="stPageLink"] a, .st-key-chan_trang [data-testid="stPageLink"] a {
-  border:none; background:transparent; justify-content:flex-start; padding:.2rem 0}
-.st-key-thanh_dau [data-testid="stPageLink"] a {justify-content:center}
-.st-key-thanh_dau [data-testid="stPageLink"] a:hover, .st-key-chan_trang [data-testid="stPageLink"] a:hover {background:transparent}
-.st-key-thanh_dau [data-testid="stPageLink"] a:hover *, .st-key-chan_trang [data-testid="stPageLink"] a:hover * {color:#14B8A6 !important}
+/* quy trình 3 bước */
+.buoc {display:flex; gap:.8rem; align-items:flex-start; padding:.4rem 0 1.4rem 0}
+.buoc .so {flex:0 0 2rem; height:2rem; border-radius:50%; background:#0F766E; color:#fff; font-weight:700;
+  display:flex; align-items:center; justify-content:center}
+.buoc .ten {font-weight:700}
+.buoc .mo-ta {font-size:.9rem; opacity:.7}
 
-/* ---- hero, số liệu ---- */
-.hero-lon {padding:3rem 0 1rem 0; text-align:center}
-.hero-lon .nhan-nho {display:inline-block; font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
-  color:#0F766E; background:rgba(20,184,166,.12); padding:.25rem .8rem; border-radius:999px}
-.hero-lon h1 {font-size:3rem; line-height:1.15; margin:.8rem 0 .5rem 0}
-.hero-lon p {font-size:1.1rem; opacity:.75; margin:0}
-.st-key-cta_chinh [data-testid="stPageLink"] a {background:#0F766E; border-color:#0F766E}
-.st-key-cta_chinh [data-testid="stPageLink"] a * {color:#fff !important}
-.dai-so {display:flex; justify-content:center; gap:3rem; flex-wrap:wrap; padding:1.5rem 0 2rem 0}
-.dai-so .so {font-size:2rem; font-weight:800; color:#14B8A6; text-align:center}
-.dai-so .nh {font-size:.85rem; opacity:.7; text-align:center}
-.muc-tieu-de {font-size:1.4rem; font-weight:800; margin:2rem 0 .8rem 0}
+/* thẻ chức năng */
+.the-don {padding:2px 0 8px 0}
+.the-don .ten {font-size:1.1rem; font-weight:700}
+.the-don .mo-ta {font-size:.9rem; opacity:.75; margin-top:2px}
 
-/* ---- chân trang ---- */
-.chan-vach {border-top:1px solid rgba(128,128,128,.25); margin-top:3rem}
-.chan-tieu-de {font-weight:700; margin:1.2rem 0 .4rem 0}
-.chan-mo-ta {font-size:.9rem; opacity:.7; margin-top:.4rem}
-.chan-cn {font-size:.9rem; opacity:.8; line-height:1.8}
-.chan-ban-quyen {border-top:1px solid rgba(128,128,128,.2); margin-top:1.5rem; padding:1rem 0; text-align:center;
-  font-size:.8rem; opacity:.6}
+/* nút "Mở trang" dạng hộp */
+[data-testid="stPageLink"] a {display:inline-flex; align-items:center; gap:.4rem; border:1.5px solid #14B8A6;
+  border-radius:10px; padding:.45rem 1rem; background:rgba(20,184,166,.08); text-decoration:none; transition:all .15s}
+[data-testid="stPageLink"] a:hover {background:#0F766E; border-color:#0F766E}
+[data-testid="stPageLink"] a:hover * {color:#fff !important}
+[data-testid="stPageLink"] a p {font-weight:600; margin:0}
+
+/* ---- sidebar ---- */
+section[data-testid="stSidebar"] {
+  background-image:linear-gradient(180deg, rgba(20,184,166,.10) 0, rgba(20,184,166,0) 300px)}
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.75rem}
+
+/* tên đề tài ở đầu sidebar (không cần thêm code Python) */
+[data-testid="stSidebarNav"]::before {content:"Toán học trong AI"; display:block; padding:.5rem .6rem 1rem;
+  margin-bottom:.5rem; font-size:1.2rem; font-weight:800; color:#14B8A6; border-bottom:1px solid var(--vien)}
+
+/* menu trang */
+[data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.08em; text-transform:uppercase;
+  opacity:.6; font-weight:700; padding-top:.9rem}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {border-radius:10px; padding:.45rem .8rem;
+  margin:2px 0; transition:background .15s}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {background:rgba(20,184,166,.14)}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {background:#0F766E !important}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {color:#fff !important; font-weight:600}
+
+/* nhóm tham số */
+.nhom-thong-so {margin:1.3rem 0 .4rem 0; padding:.4rem .7rem; font-size:.72rem; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:#14B8A6 !important; opacity:1; background:rgba(20,184,166,.10);
+  border-left:3px solid #14B8A6; border-radius:6px}
+section[data-testid="stSidebar"] label p {font-size:.86rem; font-weight:600}
+section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+section[data-testid="stSidebar"] [data-baseweb="input"],
+section[data-testid="stSidebar"] [data-baseweb="base-input"] {border-radius:10px}
+section[data-testid="stSidebar"] hr {margin:1.2rem 0 1rem; border-color:var(--vien)}
+
+/* khung "Tác vụ nền" */
+.viec {background:var(--nen-the); border:1px solid var(--vien); border-radius:10px; padding:.6rem .8rem}
 '''
