@@ -69,7 +69,7 @@ def the_kpi(cac_the):
     return '<div class="luoi-kpi">' + ''.join(
         f'<div class="kpi"><div class="nhan">{html.escape(str(n))}</div><div class="so">{html.escape(str(g))}</div>'
         f'<div class="phu">{html.escape(str(p))}</div></div>' for n, g, p in cac_the) + '</div>'
-
+    
 KHO_NHO = '_tham_so_da_nho'
 KHO_MAC_DINH = '_mac_dinh_luc_ve'
 

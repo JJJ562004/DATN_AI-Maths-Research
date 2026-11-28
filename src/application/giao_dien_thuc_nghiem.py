@@ -1,5 +1,7 @@
 import datetime
 
+import numpy as np
+import pandas as pd
 import streamlit as st
 
 from src.application.giao_dien_chung import bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so, nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
@@ -51,12 +53,10 @@ def doc_tuy_chon_thu_vien(tien_to):
         thu_vien.append('torch')
     return thu_vien, so_seed, dong_bo, quet
 
-
 # ----------------------------------------------------------------------------- hiển thị kết quả
 def hien_thi_ket_qua(kieu, ket, tien_to):
     kq, thong_tin = ket['tong_hop'], ket['thong_tin']
     cls = kieu == 'phan_loai'
-    st.write(thong_tin)
     tab_hoi_tu, tab_chinh_xac, tab_toc_do, tab_quet, tab_xuat = st.tabs(
         ['1. Độ hội tụ', '2. Độ chính xác', '3. Tốc độ huấn luyện', '4. Độ nhạy tốc độ học', '5. Xuất đồ thị / dữ liệu'])
 
@@ -70,10 +70,6 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
             st.line_chart(kq['val_acc'])
         st.write('Chỉ số hội tụ')
         st.dataframe(kq['bang_hoi_tu'])
-        st.caption('"Epoch đạt 95% mức giảm loss" = epoch đầu tiên loss huấn luyện đã giảm được 95% tổng mức giảm '
-                   'từ epoch 1 đến epoch cuối; càng nhỏ nghĩa là hội tụ càng nhanh. "Lệch loss lớn nhất so với tự viết" '
-                   'là chênh lệch lớn nhất giữa hai đường loss huấn luyện; với PyTorch cùng khởi tạo thì giá trị này '
-                   'phải gần 0 (sai số làm tròn số thực).')
 
     with tab_chinh_xac:
         st.dataframe(kq['bang_cuoi'])
@@ -150,6 +146,7 @@ def viec_mnist(viec, du_lieu, so_anh, cau_hinh, thu_vien, so_seed, dong_bo, quet
     d = chuan_bi_mnist(X, y, X_te, y_te, so_anh)
     thong_tin = mo_ta(cau_hinh, thu_vien, so_seed, dong_bo,
                       f"MNIST ({du_lieu}): {len(d['Xtr'])} ảnh huấn luyện, {len(d['Xva'])} kiểm định, {len(d['Xte'])} kiểm thử")
+
     return chay_nen(viec, 'phan_loai', d, cau_hinh, thu_vien, so_seed, dong_bo, quet, thong_tin)
 
 
@@ -226,6 +223,7 @@ def hien_thi_thuc_nghiem_thoi_tiet():
                      lambda viec: viec_thoi_tiet(viec, du_lieu_tt, cau_hinh, thu_vien, so_seed, dong_bo, quet))
     hien_thi_tien_trinh('viec_tn_thoi_tiet')
     ket = st.session_state.get(KHOA_TT)
+    
     if ket is None:
         st.info('Chọn nguồn dữ liệu và cấu hình ở thanh bên rồi bấm "Chạy thực nghiệm".')
         return

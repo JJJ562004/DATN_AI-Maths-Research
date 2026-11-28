@@ -135,7 +135,10 @@ def hien_thi_no_ron(lop, khoa, ten_lop):
                                'a_i · W[i, j]': tich[thu_tu]}))
     phan_dau, phan_con_lai = tich[thu_tu].sum(), tich.sum() - tich[thu_tu].sum()
     st.latex(rf"z_{{{j}}}=\sum_i a_iW_{{i,{j}}}+b_{{{j}}}=({phan_dau:.4f})+({phan_con_lai:.4f})+({lop.b[j]:.4f})={z[j]:.4f}")
-    st.caption(f'Mười đầu vào đóng góp lớn nhất, phần còn lại của {len(x) - len(thu_tu)} đầu vào cộng lại là {phan_con_lai:.4f}.')
+    if len(x) > len(thu_tu):
+        st.caption(f'{len(thu_tu)} đầu vào đóng góp lớn nhất, phần còn lại của {len(x) - len(thu_tu)} đầu vào cộng lại là {phan_con_lai:.4f}.')
+    else:
+        st.caption(f'Lớp này chỉ có {len(x)} đầu vào nên bảng đã hiển thị đủ tất cả.')
     ten_f = TEN_HAM.get(lop.kich_hoat, (None, None))[0]
     if ten_f:
         f = HAM_KICH_HOAT[lop.kich_hoat][0]

@@ -32,7 +32,7 @@ TRANG = {}
 
 BANG_TONG_HOP = [] #tổng hợp đo thời gian khi chạy tab kiểm tra thư viện
 
-ANH_THU_MUC = "src/image/"
+ANH_THU_MUC = "src/assets/image/"
 
 # Cấu hình streamlit
 st.set_page_config(page_title="Toán học trong AI", page_icon=f"{ANH_THU_MUC}web_icon.png", layout="wide", initial_sidebar_state="expanded")
