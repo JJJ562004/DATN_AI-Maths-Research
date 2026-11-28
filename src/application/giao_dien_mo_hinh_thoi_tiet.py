@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
-from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,hien_thi_no_ron
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,hien_thi_no_ron, hien_thi_thong_tin_mo_hinh
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong
 from src.core.mo_hinh_mnist import LopDense, MoHinhTuanTu
@@ -23,7 +23,9 @@ NGUON = {'open_meteo': 'Open-Meteo (tải tự động, cần mạng)',
          'csv': 'Tải file CSV lên',
          'mo_phong': 'Dữ liệu mô phỏng (chỉ để thử giao diện, không phải dữ liệu thật)'}
 
-
+# ----------------------------------------------------------------------------- hàm phụ trợ
+def ngay_ngan(d):
+    return f'{d.year}/{d.month}/{d.day}'
 # ----------------------------------------------------------------------------- tab huấn luyện (mục C)
 def luu_mo_hinh(mo_hinh, du_lieu, thong_tin, duong_dan=DUONG_DAN_LUU):
     import os
@@ -490,7 +492,7 @@ def hien_thi_ket_qua(kq):
 
 def hien_thi_huan_luyen_thoi_tiet():
     hero('Huấn luyện mô hình dự đoán thời tiết',
-         """Giới thiệu bài toán hồi quy: dự đoán các đại lượng thời tiết (nhiệt độ, lượng mưa, gió) theo ngày trong năm với mô hình hồi quy dùng mạng nơ-ron """,
+         """Bài toán hồi quy dự đoán các đại lượng thời tiết (nhiệt độ, lượng mưa, gió) theo ngày trong năm với mô hình hồi quy dùng mạng nơ-ron """,
          ['Hồi quy nhiều đầu ra', 'Đặc trưng sin/cos', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()
@@ -556,6 +558,26 @@ def hien_thi_du_doan_thoi_tiet():
         st.info('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình.')
         return
     st.caption(f'Đang dùng {nguon}. Dữ liệu huấn luyện: {df.time.min().date()} đến {df.time.max().date()}.')
+    
+    kq_tt = st.session_state.get(KHOA)
+    if kq_tt is not None:
+        nguon_du_lieu = kq_tt['noi_dung']
+    else:
+        try:
+            nguon_du_lieu = tai_mo_hinh()['thong_tin']['nguon']
+        except Exception:
+            nguon_du_lieu = '—'
+    nguon_du_lieu = nguon_du_lieu.split(' (đã lưu tại')[0]
+    bo_toi_uu = getattr(mo_hinh.mang, 'bo_toi_uu', None)
+    thong_so = {'Số đại lượng đầu ra': len(mo_hinh.cac_cot),
+                'Dữ liệu huấn luyện': f'{ngay_ngan(df.time.min())} - {ngay_ngan(df.time.max())}',
+                'Bậc hoà ba (sin/cos)': getattr(mo_hinh, 'so_hoa_ba', '—'),
+                'Tốc độ học': getattr(bo_toi_uu, 'tocdohoc', '—'),
+                'Momentum': getattr(bo_toi_uu, 'lucquantinh', '—'),
+                'Nguồn dữ liệu': nguon_du_lieu}
+    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.mang.cac_lop, thong_so, DUONG_DAN_LUU)
+    st.caption('Các đại lượng dự đoán: ' + ', '.join(ten_hien_thi(c) for c in mo_hinh.cac_cot))
+    
     st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '
                'không phải dự báo cho một ngày cụ thể. Lượng mưa và gió đặc biệt không chắc chắn.')
 

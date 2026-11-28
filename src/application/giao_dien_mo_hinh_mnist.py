@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi
-from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,hien_thi_buoc_cap_nhat, hien_thi_no_ron
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
@@ -562,7 +562,7 @@ def hien_thi_ket_qua(kq):
 
 def hien_thi_huan_luyen_mnist():
     hero('Huấn luyện mạng nơ-ron nhận dạng chữ số',
-         """Giới thiệu MNIST: MNIST (Modified National Institute of Standards and Technology) là tập dữ liệu gồm 70.000 ảnh chữ số viết tay (0-9) với kích thước 28x28 pixel, được chia thành 60.000 ảnh huấn luyện và 10.000 ảnh kiểm thử. Mỗi ảnh là một ma trận 2D với giá trị pixel từ 0 (đen) đến 255 (trắng). Tập dữ liệu này thường được sử dụng để đánh giá các thuật toán học máy, đặc biệt là trong lĩnh vực nhận dạng hình ảnh.""",
+         """MNIST (Modified National Institute of Standards and Technology) là tập dữ liệu gồm 70.000 ảnh chữ số viết tay (0-9) với kích thước 28x28 pixel, được chia thành 60.000 ảnh huấn luyện và 10.000 ảnh kiểm thử. Mỗi ảnh là một ma trận 2D với giá trị pixel từ 0 (đen) đến 255 (trắng). Tập dữ liệu này thường được sử dụng để đánh giá các thuật toán học máy, đặc biệt là trong lĩnh vực nhận dạng hình ảnh.""",
          ['MLP tự viết', 'SGD + momentum', '6 giai đoạn'])
     with st.sidebar:
         cau_hinh = doc_cau_hinh()
@@ -732,7 +732,7 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
 
 
 def hien_thi_du_doan_mnist():
-    st.header('Dự đoán chữ số viết tay từ ảnh của bạn')
+    st.header('Dự đoán chữ số viết tay từ ảnh')
     bo, mo_hinh, nguon = lay_mo_hinh()
     if mo_hinh is None:
         st.warning('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình')
@@ -744,6 +744,17 @@ def hien_thi_du_doan_mnist():
         return
     st.success(f'Đang dùng {nguon}. Mô hình nhận ảnh {canh}x{canh} điểm ảnh, '
                f'chữ trắng trên nền đen (ảnh chữ đen nền trắng sẽ được tự đảo màu).')
+
+    kq_hl = st.session_state.get('kq_huan_luyen')
+    bo_toi_uu = getattr(mo_hinh, 'bo_toi_uu', None)
+    thong_so = {'Ảnh đầu vào': f'{canh}x{canh}',
+                'PCA': bo.so_thanh_phan_pca or 'Không dùng',
+                'Tốc độ học': getattr(bo_toi_uu, 'tocdohoc', '—'),
+                'Momentum': getattr(bo_toi_uu, 'lucquantinh', '—')}
+    if kq_hl is not None:
+        thong_so['Độ chính xác kiểm thử'] = f"{100 * kq_hl['b5']['acc']:.2f}%"
+        thong_so['Bộ dữ liệu'] = kq_hl['cau_hinh']['du_lieu']
+    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.cac_lop, thong_so, DUONG_DAN_LUU)
 
     cot1, cot2 = st.columns(2)
     with cot1:

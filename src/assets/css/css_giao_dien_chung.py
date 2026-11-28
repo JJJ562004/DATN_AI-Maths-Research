@@ -159,13 +159,42 @@ header[data-testid="stHeader"] {background:transparent; pointer-events:none}
 [data-testid="stPageLink"] a p {font-weight:600; margin:0}
 
 /* ---- sidebar ---- */
-section[data-testid="stSidebar"] {
-  background-image:linear-gradient(180deg, rgba(20,184,166,.10) 0, rgba(20,184,166,0) 300px)}
+section[data-testid="stSidebar"] {background-color:rgba(20,184,166,.04); border-right:1px solid var(--vien);
+  background-image:linear-gradient(180deg,rgba(20,184,166,.12) 0,rgba(20,184,166,0) 240px);
+  box-shadow:2px 0 18px rgba(0,0,0,.04)}
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.75rem}
+section[data-testid="stSidebar"] ::-webkit-scrollbar {width:6px}
+section[data-testid="stSidebar"] ::-webkit-scrollbar-thumb {background:rgba(128,128,128,.35); border-radius:6px}
 
-/* tên đề tài ở đầu sidebar (không cần thêm code Python) */
-[data-testid="stSidebarNav"]::before {content:"Toán học trong AI"; display:block; padding:.5rem .6rem 1rem;
-  margin-bottom:.5rem; font-size:1.2rem; font-weight:800; color:#14B8A6; border-bottom:1px solid var(--vien)}
+/* thẻ tên đề tài ở đầu sidebar */
+[data-testid="stSidebarNav"]::before {content:"Toán học trong AI"; display:block; margin:.2rem .2rem 1.1rem;
+  padding:1rem 1.1rem; border-radius:14px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center;
+  background:linear-gradient(135deg,#0F766E,#14B8A6); box-shadow:0 6px 16px rgba(15,118,110,.3)}
+
+/* menu trang: thanh nhấn bên trái */
+[data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.1em; text-transform:uppercase;
+  opacity:.55; font-weight:700; padding-top:.9rem}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {border-radius:10px; padding:.5rem .9rem; margin:2px 0;
+  border-left:3px solid transparent; transition:all .15s}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {background:rgba(20,184,166,.12);
+  border-left-color:rgba(20,184,166,.6)}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {
+  background:rgba(20,184,166,.18) !important; border-left-color:#14B8A6}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {
+  color:#14B8A6 !important; font-weight:700}
+
+/* nhóm tham số: tiêu đề kèm đường kẻ */
+.nhom-thong-so {display:flex; align-items:center; gap:.6rem; margin:1.5rem 0 .6rem 0; padding:0; background:none; border:none;
+  font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#14B8A6 !important; opacity:1}
+.nhom-thong-so::after {content:""; flex:1; height:1px; background:var(--vien)}
+section[data-testid="stSidebar"] label p {font-size:.86rem; font-weight:600}
+section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+section[data-testid="stSidebar"] [data-baseweb="input"],
+section[data-testid="stSidebar"] [data-baseweb="base-input"] {border-radius:10px; background:var(--nen-the)}
+section[data-testid="stSidebar"] hr {margin:1.3rem 0 1rem; border-color:var(--vien)}
+
+/* khung "Tác vụ nền" */
+.viec {background:var(--nen-the); border:1px solid var(--vien); border-radius:10px; padding:.6rem .8rem}
 
 /* menu trang */
 [data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.08em; text-transform:uppercase;
@@ -188,4 +217,10 @@ section[data-testid="stSidebar"] hr {margin:1.2rem 0 1rem; border-color:var(--vi
 
 /* khung "Tác vụ nền" */
 .viec {background:var(--nen-the); border:1px solid var(--vien); border-radius:10px; padding:.6rem .8rem}
+
+/* mô tả dài trong hero: căn đều hai bên */
+.hero p.dai {text-align:justify; text-justify:inter-word; text-wrap:wrap; max-width:800px; margin:1.2rem auto;
+  padding:1.1rem .2rem; font-size:.97rem; line-height:1.8; letter-spacing:.005em; color:rgba(255,255,255,.94) !important;
+  background:none; border:none; border-radius:0; backdrop-filter:none;
+  border-top:1px solid rgba(255,255,255,.28); border-bottom:1px solid rgba(255,255,255,.28)}
 '''

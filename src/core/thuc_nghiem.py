@@ -2,7 +2,10 @@ import time
 import warnings
 import io
 
-import matplotlib as plt
+import matplotlib
+matplotlib.use('Agg')
+
+import matplotlib.pyplot as plt
 import torch
 import numpy as np
 import pandas as pd

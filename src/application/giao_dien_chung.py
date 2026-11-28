@@ -3,13 +3,15 @@ import html
 import threading
 import time
 import traceback
+import json
 
 import numpy as np
 import pandas as pd
 import streamlit as st
-from src.css.css_giao_dien_chung import CSS, CSS_SVG, TONG_QUAN_ICON, CSS_THEM, CSS_TRANG_CHU
+import streamlit.components.v1 as components
 
-
+from src.assets.css.css_giao_dien_chung import CSS, CSS_SVG, TONG_QUAN_ICON, CSS_THEM, CSS_TRANG_CHU
+from src.assets.js.js_giao_dien_chung import TU_DIEN_BANG, MA_VIET_HOA
 
 def ap_dung_giao_dien():
     st.markdown(f'<style>{CSS}{CSS_THEM}{CSS_TRANG_CHU}</style>', unsafe_allow_html=True)
@@ -27,8 +29,9 @@ def nhom_thong_so(ten):
 def hero(tieu_de, mo_ta, huy_hieu=(), nhan='', lon=False):
     huy = ''.join(f'<span class="huy-hieu">{html.escape(h)}</span>' for h in huy_hieu)
     dau = f'<span class="nhan-nho">{html.escape(nhan)}</span>' if nhan else ''
+    lop_mo_ta = ' class="dai"' if len(mo_ta) > 140 else ''
     lop = 'hero hero-lon' if lon else 'hero'
-    st.markdown(f'<div class="{lop}">{dau}<h1>{html.escape(tieu_de)}</h1><p>{html.escape(mo_ta)}</p>{huy}</div>',
+    st.markdown(f'<div class="{lop}">{dau}<h1>{html.escape(tieu_de)}</h1><p{lop_mo_ta}>{html.escape(mo_ta)}</p>{huy}</div>',
                 unsafe_allow_html=True)
 
 def luoi_the(cac_the):
@@ -432,3 +435,6 @@ def hien_thi_viec_nen_sidebar():
         except TypeError:
             ve = _ve_viec_nen
     ve()
+
+def viet_hoa_bang():
+    components.html(MA_VIET_HOA.replace('__TU__', json.dumps(TU_DIEN_BANG, ensure_ascii=False)), height=0)

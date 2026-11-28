@@ -1,4 +1,7 @@
 import inspect
+import datetime
+import os
+import html
 
 import numpy as np
 import pandas as pd
@@ -176,3 +179,34 @@ def giai_thich_epoch(df, dong):
     st.dataframe(bang)
     st.caption('Loss và chuẩn gradient là trung bình trên các mini-batch của epoch. Chuẩn trọng số ‖W‖ tính sau khi '
                'epoch kết thúc, nên chênh lệch với epoch trước là tổng các bước cập nhật W = W - v trong epoch này.')
+
+def hien_thi_thong_tin_mo_hinh(nguon, cac_lop, thong_so, duong_dan=None):
+    with st.expander('Thông tin mô hình đang dùng', expanded=True):
+        st.write(f'Nguồn: {nguon}')
+        if duong_dan and os.path.exists(duong_dan):
+            luc_luu = datetime.datetime.fromtimestamp(os.path.getmtime(duong_dan)).strftime('%d/%m/%Y %H:%M:%S')
+            st.write(f'File lưu trên đĩa: {duong_dan} ({os.path.getsize(duong_dan) / 1024:.1f} KB), lưu lúc {luc_luu}')
+        else:
+            st.write('Chưa có file lưu trên đĩa, mô hình chỉ đang nằm trong bộ nhớ của phiên này.')
+
+        def the_so(ten, gia_tri):
+            dai = len(str(gia_tri)) > 12
+            co_so = 400 if dai else 200
+            nowrap = 'white-space:nowrap;' if dai else ''
+            return (f'<div style="flex:1 1 {co_so}px;min-width:0;border:1px solid rgba(128,128,128,.25);'
+                    f'border-radius:12px;padding:12px 16px;background:rgba(128,128,128,.06)">'
+                    f'<div style="font-size:.8rem;opacity:.7">{html.escape(str(ten))}</div>'
+                    f'<div style="font-size:2.25rem;font-weight:400;line-height:1.25;{nowrap}margin-top:4px">'
+                    f'{html.escape(str(gia_tri))}</div></div>')
+
+        st.markdown('<div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px">'
+                    + ''.join(the_so(ten, gia_tri) for ten, gia_tri in thong_so.items()) + '</div>',
+                    unsafe_allow_html=True)
+
+        bang = pd.DataFrame([{'Lớp': i + 1, 'Loại': f'Dense({lop.so_no_ron})',
+                              'Kích hoạt': lop.kich_hoat or 'tuyến tính (logits)',
+                              'Kích thước W': str(lop.W.shape), 'Số tham số': int(lop.W.size + lop.b.size)}
+                             for i, lop in enumerate(cac_lop)])
+        st.dataframe(bang, hide_index=True)
+        st.caption(f'Tổng số tham số: {int(bang["Số tham số"].sum())}')
+        

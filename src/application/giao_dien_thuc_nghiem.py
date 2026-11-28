@@ -178,9 +178,8 @@ def mo_ta(cau_hinh, thu_vien, so_seed, dong_bo, phan_dau):
 
 # ----------------------------------------------------------------------------- MNIST
 def hien_thi_thuc_nghiem_mnist():
-    hero('Thực nghiệm MNIST: thư viện tự viết so với thư viện tiêu chuẩn',
-         'Cùng dữ liệu đã chuẩn hoá và các tham số, huấn luyện lại từ đầu '
-         'và so sánh.',
+    hero('Thực nghiệm so sánh MNIST',
+         'Thư viện tự viết so với thư viện tiêu chuẩn với cùng dữ liệu đã chuẩn hoá và các tham số.',
          ['Độ hội tụ', 'Độ chính xác', 'Xuất đồ thị'])
     with st.sidebar:
         nhom_thong_so('Dữ liệu')
@@ -204,8 +203,8 @@ def hien_thi_thuc_nghiem_mnist():
 
 # ----------------------------------------------------------------------------- thời tiết
 def hien_thi_thuc_nghiem_thoi_tiet():
-    hero('Thực nghiệm thời tiết: thư viện tự viết so với thư viện tiêu chuẩn',
-         """Hồi quy nhiều đầu ra (ngày trong năm, nhiệt độ, lượng mưa, gió). Huấn luyện lại từ đầu và so sánh.""",
+    hero('Thực nghiệm so sánh thời tiết',
+         """Hồi quy nhiều đầu ra (ngày trong năm, nhiệt độ, lượng mưa, gió). Huấn luyện lại từ đầu và so sánh sánh thư viện tự viết so với thư viện tiêu chuẩn.""",
          ['Độ hội tụ', 'RMSE / MAE / R²', 'Xuất đồ thị'])
     hom_nay = datetime.date.today()
     with st.sidebar:

@@ -24,7 +24,7 @@ import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 
 from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
-from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, hero, hien_thi_viec_nen_sidebar,the_dieu_huong, thu_ket_qua_viec_nen
+from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, hero, hien_thi_viec_nen_sidebar,the_dieu_huong, thu_ket_qua_viec_nen, viet_hoa_bang
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
 
@@ -36,7 +36,10 @@ ANH_THU_MUC = "src/image/"
 
 # Cấu hình streamlit
 st.set_page_config(page_title="Toán học trong AI", page_icon=f"{ANH_THU_MUC}web_icon.png", layout="wide", initial_sidebar_state="expanded")
+
+#chạy chính app.py
 ap_dung_giao_dien()
+viet_hoa_bang()
 
 # Hàm tiện ích: đo thời gian + hiển thị so sánh
 def do_thoi_gian(ham, so_dot=15, thoi_gian_moi_dot=0.005):
@@ -102,8 +105,7 @@ def so_sanh(ten, ham_tu_viet, ham_chuan, so_khop=None, so_lan=100,
     if so_khop is None:
         so_khop = lambda a, b: np.allclose(a, b)
 
-    # Streamlit chạy lại toàn bộ script mỗi khi bạn tương tác với widget (vd: bộ lọc ở tab 6),
-    # nên thời gian đo được lưu lại theo session để không bị đo lại và thay đổi liên tục.
+    # Streamlit chạy lại toàn bộ script mỗi khi tương tác, nên thời gian đo được lưu lại theo session để không bị đo lại và thay đổi liên tục.
     kho = st.session_state.setdefault("kho_thoi_gian", {})
     khoa = f"{tab}|{ten}"
     so_dot = min(so_lan, 15)
@@ -183,8 +185,7 @@ def kiem_tra_cac_ham_tu_viet():
         if st.button("Đo lại tốc độ"):
             st.session_state.pop("kho_thoi_gian", None)
             st.rerun()
-        st.caption("Tốc độ được lưu lại trong phiên để không đổi khi bạn thao tác với bộ lọc. "
-                   "Bấm nút trên để đo lại.")
+        st.caption("Tốc độ được lưu lại trong phiên để không đổi khi thao tác với bộ lọc.")
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
         "1. Giải Tích (Calculus)",
         "2. Hàm Tối Ưu (Optimizers)",
