@@ -102,14 +102,14 @@ def liet_ke_thu_vien():
                         tat_ca.add((tep, f'{ten}.{thuoc_tinh}'))
     return tat_ca
     
-def hien_thi_ham_da_dung(bang, ghi_chu='', tieu_de='Hàm tự viết (script_from_scratch) đã dùng ở giai đoạn này'):
+def hien_thi_ham_da_dung(bang, ghi_chu='', tieu_de='Hàm tự viết đã dùng ở giai đoạn này'):
     if bang is None:
         return
     st.markdown(f'**{tieu_de}**')
     if bang:
         st.dataframe(pd.DataFrame(bang))
     else:
-        st.caption('Giai đoạn này không gọi hàm nào trong script_from_scratch (chỉ dùng NumPy, pandas hoặc code của dự án).')
+        st.caption('Giai đoạn này không gọi hàm nào trong script_from_scratch.')
     if ghi_chu:
         st.caption(ghi_chu)
     

@@ -12,7 +12,6 @@ from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_
 from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
 from src.core.mo_hinh_mnist import HAM_KICH_HOAT, CrossEntropyLoss, LopDense, MoHinhTuanTu
-from src.core.so_sanh_pca import so_sanh_pca_svd
 from src.core.xu_ly_anh import xu_ly_anh_nguoi_dung
 from src.script_from_scratch.calculus_modules.calculus import softmax
 from src.script_from_scratch.calculus_modules.optimizers import SGDMomentum
@@ -168,7 +167,6 @@ def doc_cau_hinh():
     nhom_thong_so('Dữ liệu')
     du_lieu = o_chon('Bộ dữ liệu', ['digits', 'mnist'], 'hl_du_lieu', 'digits',
                      format_func=lambda t: 'Digits 8x8 (nhanh, có sẵn)' if t == 'digits' else 'MNIST 28x28 (cần tải về)')
-    so_pca = o_so('Số thành phần PCA (0 = không dùng)', 'hl_pca', 0, min_value=0, max_value=784, step=10)
     nhom_thong_so('Kiến trúc mạng')
     lop_an = o_chu('Các lớp ẩn, cách nhau bằng dấu phẩy', 'hl_lop_an', '128,64')
     kich_hoat = o_chon('Hàm kích hoạt của lớp ẩn', ['relu', 'tanh', 'sigmoid'], 'hl_kich_hoat', 'relu')
@@ -191,7 +189,7 @@ def doc_cau_hinh():
     if not ds_lr:
         st.error('Hãy chọn ít nhất một tốc độ học để tinh chỉnh')
         return None
-    return {'du_lieu': du_lieu, 'pca': int(so_pca), 'lop_an': ds_lop_an, 'kich_hoat': kich_hoat,
+    return {'du_lieu': du_lieu, 'lop_an': ds_lop_an, 'kich_hoat': kich_hoat,
             'ds_lr': sorted(ds_lr), 'epoch_tc': int(epoch_tc), 'epoch': int(epoch), 'batch': int(batch),
             'momentum': float(momentum), 'luu': luu}
 
@@ -243,8 +241,8 @@ def chay_cac_giai_doan(cau_hinh, td, viec):
 
     # ---- 2. xử lí dữ liệu
     td.bat_dau()
-    trang_thai.info('Bước 2/6: chuẩn hoá dữ liệu (min-max, z-score, PCA nếu chọn)...')
-    bo = ChuanHoa(cau_hinh['pca'] or None)
+    trang_thai.info('Bước 2/6: chuẩn hoá dữ liệu...')
+    bo = ChuanHoa()
     X_tr_s = bo.fit_transform(X_tr)
     X_tc_s = bo.transform(X_tc)
     X_te_s = bo.transform(X_test)
@@ -261,22 +259,7 @@ def chay_cac_giai_doan(cau_hinh, td, viec):
                  (anh_hien_thi(mm_vd, canh), 'Sau min-max'),
                  (anh_hien_thi(z_vd, canh), 'Sau z-score (đã kéo giãn để hiển thị)')]
     b2 = {'anh_mu_sigma': [(anh_hien_thi(bo.mu, canh), 'Trung bình μ của từng điểm ảnh'),
-                           (anh_hien_thi(bo.sigma, canh), 'σ dùng để chia (σ quá nhỏ được đặt = 1)')],
-          'pca_tich_luy': None, 'so_sanh_svd': None}
-    if bo.so_thanh_phan_pca:
-        k = bo.pca.truc_chinh.shape[1]
-        hang_thong_ke.append(thong_ke(f'Sau PCA (giữ {k} thành phần)', bo.pca.transform(z)))
-        ma_hoa = bo.pca.transform(z_vd.reshape(1, -1))
-        tai_tao = ma_hoa @ bo.pca.truc_chinh.T + bo.pca.trung_binh
-        tai_tao = (tai_tao[0] * bo.sigma + bo.mu) * (bo.x_max - bo.x_min) + bo.x_min
-        anh_vi_du.append((anh_hien_thi(tai_tao, canh), f'Tái tạo từ {k} thành phần PCA'))
-        tich_luy = np.cumsum(bo.pca.ti_le_phuong_sai)
-        so_ve = min(len(tich_luy), max(200, 2 * k))
-        b2['pca_tich_luy'] = pd.DataFrame({'Tỉ lệ phương sai tích luỹ': tich_luy[:so_ve]},
-                                          index=list(range(1, so_ve + 1)))
-        b2['pca_giu_lai'] = float(tich_luy[k - 1])
-        b2['so_sanh_svd'] = so_sanh_pca_svd(z, k)
-        b2['pca_k'] = k
+                           (anh_hien_thi(bo.sigma, canh), 'σ dùng để chia (σ quá nhỏ được đặt = 1)')]}
     b2['bang_thong_ke'] = pd.DataFrame(hang_thong_ke)
     b2['anh_vi_du'] = anh_vi_du
     b2['vi_du_goc'] = mau[0]
@@ -433,26 +416,12 @@ def hien_thi_ket_qua(kq):
         st.write('Một ảnh qua từng bước (ảnh được kéo giãn về 0-255 chỉ để hiển thị)')
         hien_thi_luoi(b2['anh_vi_du'], so_cot=4)
         hien_thi_luoi(b2['anh_mu_sigma'], so_cot=4)
-        if b2['pca_tich_luy'] is not None:
-            st.metric(f"PCA giữ {b2['pca_k']} thành phần", f"{b2['pca_giu_lai']:.2%} tổng phương sai")
-            st.line_chart(b2['pca_tich_luy'])
-        if b2['so_sanh_svd'] is not None:
-            ss = b2['so_sanh_svd']
-            st.write(f"PCA bằng SVD (hàm giam_chieu_pca_voi_svd tự viết) so với PCA bằng hiệp phương sai, "
-                     f"trên {ss['so_mau']} ảnh đầu và {ss['k']} thành phần đầu")
-            st.dataframe(pd.DataFrame(ss['bang']))
-            st.caption(f"Thời gian: SVD tự viết {ss['thoi_gian_svd']:.2f}s, hiệp phương sai {ss['thoi_gian_cov']:.3f}s. "
-                       '|cos| = 1 nghĩa là hai cách cho cùng một trục chính (khác nhau nhiều nhất là dấu).')
         giai_thich_diem_anh(kq)
-        ly_thuyet('Các tham số (x_min, x_max, μ, σ, các trục chính của PCA) chỉ được học từ tập huấn luyện rồi '
-                  'dùng lại cho tập tinh chỉnh, tập kiểm thử và ảnh người dùng. '
-                  'PCA chiếu dữ liệu đã chuẩn hoá lên M vector riêng ứng với M trị riêng lớn nhất của ma trận hiệp phương sai (z* = Bᵀx*).',
+        ly_thuyet('Các tham số (x_min, x_max, μ, σ) chỉ được học từ tập huấn luyện rồi '
+                  'dùng lại cho tập tinh chỉnh, tập kiểm thử và ảnh người dùng.',
                   r"x^{*}=\frac{x-x_{\min}}{x_{\max}-x_{\min}}",
-                  r"x^{*}=\frac{x-\hat{\mu}}{\hat{\sigma}}",
-                  r"z^{*}=B^{\top}x^{*}")
-        hien_thi_ham_da_dung(ham.get('b2'), 'Min-max là code của dự án; z-score gọi ThongKeMoTa.chuan_hoa_z_score; PCA gọi XacSuat.ma_tran_hiep_phuong_sai '
-                             'rồi dùng np.linalg.eigh của NumPy để tìm trị riêng. Khi bật PCA, phần so sánh bằng SVD gọi '
-                             'DaiSoTuyenTinh.giam_chieu_pca_voi_svd (kéo theo svd_loai_bo, chuyển vị và nhân ma trận).')
+                  r"x^{*}=\frac{x-\hat{\mu}}{\hat{\sigma}}")
+        hien_thi_ham_da_dung(ham.get('b2'), 'Min-max là code của dự án; z-score gọi ThongKeMoTa.chuan_hoa_z_score.')
 
     with cac_tab[2]:
         st.subheader('Giai đoạn 3: Tinh chỉnh tốc độ học')
@@ -650,8 +619,7 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
     if not bo.so_thanh_phan_pca:
         hien_thi_luoi([(anh_hien_thi(a, canh), ten) for ten, a in cac_buoc], so_cot=4)
 
-    hien_thi_ham_da_dung(ham2, 'μ, σ và các trục PCA đã được học ở bước huấn luyện bằng ThongKeMoTa.chuan_hoa_z_score '
-                              'và XacSuat.ma_tran_hiep_phuong_sai; lúc dự đoán chỉ áp dụng lại các tham số đó.')
+    hien_thi_ham_da_dung(ham2)
 
     td.bat_dau()
     x = bo.transform(vector)
@@ -748,7 +716,6 @@ def hien_thi_du_doan_mnist():
     kq_hl = st.session_state.get('kq_huan_luyen')
     bo_toi_uu = getattr(mo_hinh, 'bo_toi_uu', None)
     thong_so = {'Ảnh đầu vào': f'{canh}x{canh}',
-                'PCA': bo.so_thanh_phan_pca or 'Không dùng',
                 'Tốc độ học': getattr(bo_toi_uu, 'tocdohoc', '—'),
                 'Momentum': getattr(bo_toi_uu, 'lucquantinh', '—')}
     if kq_hl is not None:

@@ -81,30 +81,45 @@ def chay_sklearn(kieu, d, ch, seed):
     mang = MLPClassifier(**tham_so) if cls else MLPRegressor(**tham_so)
     nhan = np.arange(d['so_ra'])
     loss, val_loss, val_acc = [], [], []
+    phan_ky = False
     t0 = time.perf_counter()
     with np.errstate(all='ignore'), warnings.catch_warnings():
         warnings.simplefilter('ignore')
         for _ in range(ch['epoch']):
-            # partial_fit chạy đúng một epoch (duyệt hết dữ liệu theo từng mini-batch)
-            mang.partial_fit(d['Xtr'], d['Ytr'], classes=nhan) if cls else mang.partial_fit(d['Xtr'], d['Ytr'])
+            if not phan_ky:
+                try:
+                    # partial_fit chạy đúng một epoch (duyệt hết dữ liệu theo từng mini-batch)
+                    mang.partial_fit(d['Xtr'], d['Ytr'], classes=nhan) if cls else mang.partial_fit(d['Xtr'], d['Ytr'])
+                except ValueError as loi:
+                    if 'non-finite' not in str(loi):
+                        raise
+                    phan_ky = True
+            if phan_ky:
+                loss.append(np.nan)
+                val_loss.append(np.nan)
+                val_acc.append(np.nan)
+                continue
             if cls:
                 p = mang.predict_proba(d['Xva'])
                 loss.append(float(mang.loss_))
                 if np.isfinite(p).all():
                     val_loss.append(float(log_loss(d['Yva'], p, labels=nhan)))
                     val_acc.append(float(np.mean(np.argmax(p, axis=1) == d['Yva'])))
-                else:   # tốc độ học quá lớn làm mô hình phân kỳ
+                else:
                     val_loss.append(np.nan)
                     val_acc.append(np.nan)
             else:
-                # MLPRegressor báo loss = MSE / 2 nên nhân đôi để cùng thang với MSELoss
                 loss.append(float(2 * mang.loss_))
                 val_loss.append(float(np.mean((d['Yva'] - mang.predict(d['Xva'])) ** 2)))
     thoi_gian = time.perf_counter() - t0
-    du_doan = mang.predict(d['Xte'])
+    if phan_ky:
+        kiem_thu = {'chinh_xac': np.nan, 'f1': np.nan} if cls else {'rmse_chuan': np.nan}
+        du_doan = np.full(len(d['Xte']), -1) if cls else np.full((len(d['Xte']), d['so_ra']), np.nan)
+    else:
+        du_doan = mang.predict(d['Xte'])
+        kiem_thu = danh_gia_kiem_thu(kieu, d, du_doan)
     return {'loss': loss, 'val_loss': val_loss, 'val_acc': val_acc if cls else None, 'thoi_gian': thoi_gian,
-            'kiem_thu': danh_gia_kiem_thu(kieu, d, du_doan), 'du_doan': du_doan}
-
+            'kiem_thu': kiem_thu, 'du_doan': du_doan}
 
 def chay_torch(kieu, d, ch, seed, khoi_tao=None):
     torch.manual_seed(seed)

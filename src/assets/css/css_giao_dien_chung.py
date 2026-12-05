@@ -106,10 +106,6 @@ CSS_SVG = (
 TONG_QUAN_ICON = ''
 
 CSS_THEM = """
-@media (min-width: 992px) {
-  section[data-testid="stSidebar"] { transform: none !important; margin-left: 0 !important; min-width: 300px !important; visibility: visible !important; }
-  [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
-}
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.the-chuc-nang) { position: relative; border-radius: 16px; background: var(--nen-the);
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.the-chuc-nang):hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0,0,0,.12); border-color: var(--mau-sang); }
@@ -165,54 +161,38 @@ section[data-testid="stSidebar"] {background-color:rgba(20,184,166,.04); border-
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.75rem}
 section[data-testid="stSidebar"] ::-webkit-scrollbar {width:6px}
 section[data-testid="stSidebar"] ::-webkit-scrollbar-thumb {background:rgba(128,128,128,.35); border-radius:6px}
+@media (max-width: 768px) {
+  section[data-testid="stSidebar"] {background-color:#EAF7F5 !important; backdrop-filter:none}
+}
+@media (max-width: 768px) and (prefers-color-scheme: dark) {
+  section[data-testid="stSidebar"] {background-color:#10201E !important}
+}
 
 /* thẻ tên đề tài ở đầu sidebar */
 [data-testid="stSidebarNav"]::before {content:"Toán học trong AI"; display:block; margin:.2rem .2rem 1.1rem;
   padding:1rem 1.1rem; border-radius:14px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center;
   background:linear-gradient(135deg,#0F766E,#14B8A6); box-shadow:0 6px 16px rgba(15,118,110,.3)}
 
-/* menu trang: thanh nhấn bên trái */
-[data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.1em; text-transform:uppercase;
-  opacity:.55; font-weight:700; padding-top:.9rem}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {border-radius:10px; padding:.5rem .9rem; margin:2px 0;
-  border-left:3px solid transparent; transition:all .15s}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {background:rgba(20,184,166,.12);
+/* menu trang */
+[data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.08em; text-transform:uppercase;
+  opacity:.6; font-weight:700; padding-top:.9rem}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {border-radius:10px; padding:.45rem .8rem; margin:2px 0;
+  border-left:3px solid transparent; transition:background .15s}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {background:rgba(20,184,166,.14);
   border-left-color:rgba(20,184,166,.6)}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {
-  background:rgba(20,184,166,.18) !important; border-left-color:#14B8A6}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {
-  color:#14B8A6 !important; font-weight:700}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {background:#0F766E !important;
+  border-left-color:#14B8A6}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {color:#fff !important; font-weight:600}
 
-/* nhóm tham số: tiêu đề kèm đường kẻ */
-.nhom-thong-so {display:flex; align-items:center; gap:.6rem; margin:1.5rem 0 .6rem 0; padding:0; background:none; border:none;
-  font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#14B8A6 !important; opacity:1}
+/* nhóm tham số */
+.nhom-thong-so {display:flex; align-items:center; gap:.6rem; margin:1.3rem 0 .4rem 0; padding:.4rem .7rem;
+  font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#14B8A6 !important; opacity:1;
+  background:rgba(20,184,166,.10); border:none; border-left:3px solid #14B8A6; border-radius:6px}
 .nhom-thong-so::after {content:""; flex:1; height:1px; background:var(--vien)}
 section[data-testid="stSidebar"] label p {font-size:.86rem; font-weight:600}
 section[data-testid="stSidebar"] [data-baseweb="select"] > div,
 section[data-testid="stSidebar"] [data-baseweb="input"],
 section[data-testid="stSidebar"] [data-baseweb="base-input"] {border-radius:10px; background:var(--nen-the)}
-section[data-testid="stSidebar"] hr {margin:1.3rem 0 1rem; border-color:var(--vien)}
-
-/* khung "Tác vụ nền" */
-.viec {background:var(--nen-the); border:1px solid var(--vien); border-radius:10px; padding:.6rem .8rem}
-
-/* menu trang */
-[data-testid="stNavSectionHeader"] {font-size:.72rem !important; letter-spacing:.08em; text-transform:uppercase;
-  opacity:.6; font-weight:700; padding-top:.9rem}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {border-radius:10px; padding:.45rem .8rem;
-  margin:2px 0; transition:background .15s}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {background:rgba(20,184,166,.14)}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {background:#0F766E !important}
-section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {color:#fff !important; font-weight:600}
-
-/* nhóm tham số */
-.nhom-thong-so {margin:1.3rem 0 .4rem 0; padding:.4rem .7rem; font-size:.72rem; font-weight:700; letter-spacing:.08em;
-  text-transform:uppercase; color:#14B8A6 !important; opacity:1; background:rgba(20,184,166,.10);
-  border-left:3px solid #14B8A6; border-radius:6px}
-section[data-testid="stSidebar"] label p {font-size:.86rem; font-weight:600}
-section[data-testid="stSidebar"] [data-baseweb="select"] > div,
-section[data-testid="stSidebar"] [data-baseweb="input"],
-section[data-testid="stSidebar"] [data-baseweb="base-input"] {border-radius:10px}
 section[data-testid="stSidebar"] hr {margin:1.2rem 0 1rem; border-color:var(--vien)}
 
 /* khung "Tác vụ nền" */

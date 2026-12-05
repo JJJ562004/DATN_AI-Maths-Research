@@ -85,14 +85,10 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
         st.write('Nhận xét tự động từ số liệu')
         for cau in kq['nhan_xet']:
             st.write('- ' + cau)
-        st.caption('Nhận xét chỉ mô tả số liệu của lần chạy này. Hai mô hình khởi tạo trọng số khác nhau (scikit-learn dùng '
-                   'Glorot) nên chênh lệch nhỏ giữa các lần chạy là bình thường; chạy nhiều seed để thấy mức dao động.')
 
     with tab_toc_do:
         st.dataframe(kq['bang_cuoi'][['Thư viện', 'Thời gian huấn luyện (s, tb)']])
-        st.caption('Thời gian đo cả vòng huấn luyện kèm tính loss kiểm định sau mỗi epoch, cùng cách đo cho mọi thư viện. '
-                   'Phụ thuộc máy và kích thước dữ liệu nên chỉ dùng để so sánh tương đối.')
-
+    
     with tab_quet:
         quet = ket.get('quet')
         if quet is None:

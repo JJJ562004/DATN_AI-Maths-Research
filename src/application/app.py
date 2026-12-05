@@ -35,12 +35,11 @@ BANG_TONG_HOP = [] #tổng hợp đo thời gian khi chạy tab kiểm tra thư 
 ANH_THU_MUC = "src/assets/image/"
 
 # Cấu hình streamlit
-st.set_page_config(page_title="Toán học trong AI", page_icon=f"{ANH_THU_MUC}web_icon.png", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Toán học trong AI", page_icon=f"{ANH_THU_MUC}web_icon.png", layout="wide", initial_sidebar_state="collapsed")
 
 #chạy chính app.py
 ap_dung_giao_dien()
 viet_hoa_bang()
-
 # Hàm tiện ích: đo thời gian + hiển thị so sánh
 def do_thoi_gian(ham, so_dot=15, thoi_gian_moi_dot=0.005):
     """
