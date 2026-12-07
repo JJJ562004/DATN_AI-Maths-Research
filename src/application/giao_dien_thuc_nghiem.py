@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.application.giai_thich import muc_chi_tiet, muc_giai_thich, muc_ket_qua
 from src.application.giao_dien_chung import bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so, nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import nap_du_lieu as nap_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import NGUON, nap_du_lieu as nap_thoi_tiet
@@ -61,44 +62,48 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
         ['1. Độ hội tụ', '2. Độ chính xác', '3. Tốc độ huấn luyện', '4. Độ nhạy tốc độ học', '5. Xuất đồ thị / dữ liệu'])
 
     with tab_hoi_tu:
-        st.write('Loss huấn luyện qua từng epoch (trung bình các lần chạy)')
-        st.line_chart(kq['loss'])
-        st.write('Loss kiểm định qua từng epoch')
-        st.line_chart(kq['val_loss'])
-        if cls:
-            st.write('Độ chính xác kiểm định qua từng epoch')
-            st.line_chart(kq['val_acc'])
-        st.write('Chỉ số hội tụ')
+        muc_ket_qua('so sánh đường hội tụ và chỉ số hội tụ')
         st.dataframe(kq['bang_hoi_tu'])
+        with muc_chi_tiet('biểu đồ loss huấn luyện qua từng epoch (trung bình các lần chạy)'):
+            st.line_chart(kq['loss'])
+        with muc_chi_tiet('biểu đồ loss kiểm định qua từng epoch'):
+            st.line_chart(kq['val_loss'])
+        if cls:
+            with muc_chi_tiet('biểu đồ độ chính xác kiểm định qua từng epoch'):
+                st.line_chart(kq['val_acc'])
 
     with tab_chinh_xac:
+        muc_ket_qua('độ chính xác trên tập kiểm thử')
         st.dataframe(kq['bang_cuoi'])
         if cls:
             st.bar_chart(kq['bang_cuoi'].set_index('Thư viện')[['Độ chính xác kiểm thử (tb)']])
         else:
-            st.write('RMSE trên tập kiểm thử theo từng đại lượng (đơn vị gốc, càng thấp càng tốt)')
-            st.dataframe(kq['rmse'])
-            st.write('MAE')
-            st.dataframe(kq['mae'])
-            st.write('R²')
-            st.dataframe(kq['r2'])
-        st.write('Nhận xét tự động từ số liệu')
-        for cau in kq['nhan_xet']:
-            st.write('- ' + cau)
+            with muc_chi_tiet('RMSE, MAE, R² theo từng đại lượng (đơn vị gốc)'):
+                st.write('RMSE (càng thấp càng tốt)')
+                st.dataframe(kq['rmse'])
+                st.write('MAE')
+                st.dataframe(kq['mae'])
+                st.write('R²')
+                st.dataframe(kq['r2'])
+        with muc_giai_thich('nhận xét tự động từ số liệu'):
+            for cau in kq['nhan_xet']:
+                st.write('- ' + cau)
 
     with tab_toc_do:
+        muc_ket_qua('thời gian huấn luyện')
         st.dataframe(kq['bang_cuoi'][['Thư viện', 'Thời gian huấn luyện (s, tb)']])
-    
+
     with tab_quet:
         quet = ket.get('quet')
         if quet is None:
             st.info('Bật "Quét thêm nhiều tốc độ học" ở thanh bên rồi chạy lại để có phần này.')
         else:
-            st.write('Loss kiểm định cuối cùng theo tốc độ học (ô trống = mô hình phân kỳ)')
-            st.dataframe(quet['val_loss'])
+            muc_ket_qua('loss kiểm định cuối cùng theo tốc độ học (ô trống = phân kỳ)')
             st.line_chart(quet['val_loss'])
-            st.write('Độ chính xác kiểm thử theo tốc độ học' if cls else 'RMSE chuẩn hoá kiểm thử theo tốc độ học')
-            st.dataframe(quet['kiem_thu'])
+            with muc_chi_tiet('bảng số liệu'):
+                st.dataframe(quet['val_loss'])
+                st.write('Độ chính xác kiểm thử theo tốc độ học' if cls else 'RMSE chuẩn hoá kiểm thử theo tốc độ học')
+                st.dataframe(quet['kiem_thu'])
 
     with tab_xuat:
         png = ve_hinh_png(kq, kieu, thong_tin)

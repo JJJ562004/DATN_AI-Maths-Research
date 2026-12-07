@@ -79,6 +79,7 @@ class TheoDoiHam:
     def dung(self):
         if self.dang_ghi:
             sys.settrace(self.cu)
+            sys.setprofile(None)
             self.dang_ghi = False
     
     def ket_thuc(self):
@@ -102,17 +103,20 @@ def liet_ke_thu_vien():
                         tat_ca.add((tep, f'{ten}.{thuoc_tinh}'))
     return tat_ca
     
-def hien_thi_ham_da_dung(bang, ghi_chu='', tieu_de='Hàm tự viết đã dùng ở giai đoạn này'):
+def hien_thi_ham_da_dung(bang, ghi_chu='', tieu_de='Hàm tự viết đã dùng', long_nhau=False):
     if bang is None:
         return
-    st.markdown(f'**{tieu_de}**')
-    if bang:
-        st.dataframe(pd.DataFrame(bang))
-    else:
-        st.caption('Giai đoạn này không gọi hàm nào trong script_from_scratch.')
-    if ghi_chu:
-        st.caption(ghi_chu)
-    
+    if long_nhau:
+        st.markdown(f'**{tieu_de}**')
+        st.dataframe(pd.DataFrame(bang)) if bang else st.write('Không gọi hàm nào của thư viện tự viết.')
+        return
+    with st.expander(tieu_de):
+        if bang:
+            st.dataframe(pd.DataFrame(bang))
+        else:
+            st.write('Không gọi hàm nào của thư viện tự viết.')
+
+
 def hien_thi_tong_hop(ham_theo_giai_doan, ten_giai_doan):
     gop = {}
     for ma, bang in ham_theo_giai_doan.items():
@@ -121,16 +125,15 @@ def hien_thi_tong_hop(ham_theo_giai_doan, ten_giai_doan):
             muc = gop.setdefault(khoa, {'Số lần gọi': 0, 'Giai đoạn': [], 'Vai trò': dong['Vai trò']})
             muc['Số lần gọi'] += dong['Số lần gọi']
             muc['Giai đoạn'].append(ten_giai_doan.get(ma, ma))
-    st.markdown('**Tổng hợp thư viện tự viết đã dùng trong cả quy trình**')
-    if not gop:
-        st.caption('Chưa ghi nhận hàm nào.')
-        return
-    st.dataframe(pd.DataFrame([{'Tệp': t, 'Hàm / lớp': h, 'Tổng số lần gọi': m['Số lần gọi'],
-                                'Dùng ở': ', '.join(m['Giai đoạn']), 'Vai trò': m['Vai trò']}
-                            for (t, h), m in sorted(gop.items())]))
     tat_ca = liet_ke_thu_vien()
-    chua_dung = sorted(tat_ca - set(gop))
-    st.caption(f'Đã dùng {len(set(gop) & tat_ca)} / {len(tat_ca)} hàm của 5 file thư viện trong quy trình này.')
-    if chua_dung:
-        with st.expander('Các hàm của thư viện chưa được gọi trong quy trình này'):
+    with st.expander(f'Chi tiết: thư viện tự viết đã dùng trong cả quy trình ({len(set(gop) & tat_ca)}/{len(tat_ca)} hàm)'):
+        if not gop:
+            st.write('Chưa ghi nhận hàm nào.')
+            return
+        st.dataframe(pd.DataFrame([{'Tệp': t, 'Hàm / lớp': h, 'Tổng số lần gọi': m['Số lần gọi'],
+                                    'Dùng ở': ', '.join(m['Giai đoạn']), 'Vai trò': m['Vai trò']}
+                                for (t, h), m in sorted(gop.items())]))
+        chua_dung = sorted(tat_ca - set(gop))
+        if chua_dung:
+            st.write('Các hàm chưa được gọi:')
             st.dataframe(pd.DataFrame(chua_dung, columns=['Tệp', 'Hàm / lớp']))

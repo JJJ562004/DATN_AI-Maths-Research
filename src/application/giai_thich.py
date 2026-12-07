@@ -14,7 +14,19 @@ TEN_HAM = {'relu': ('relu', 'daoham_relu'), 'tanh': ('tanh', 'daoham_tanh'),
            'sigmoid': ('sigmoid', 'daoham_sigmoid'), None: (None, None)}
 
 
-def chon_dong(df, khoa, nhac='Bấm vào một dòng trong bảng để xem chi tiết.'):
+def muc_ket_qua(tieu_de):
+    st.markdown(f'#### Kết quả: {tieu_de}')
+
+
+def muc_giai_thich(tieu_de):
+    return st.expander(f'Giải thích: {tieu_de}')
+
+
+def muc_chi_tiet(tieu_de):
+    return st.expander(f'Chi tiết: {tieu_de}')
+
+
+def chon_dong(df, khoa, nhac='Bấm vào một dòng để xem chi tiết.'):
     if len(df) == 0:
         return None
     if HO_TRO_CHON_DONG:
@@ -67,27 +79,17 @@ def giai_thich_trong_so(lop, i, j, ket_qua, la_lop_cuoi):
     n = len(a)
 
     st.markdown(f'**Vì sao trọng số W[{i}, {j}] có giá trị mới: {lop["W_sau"][i, j]:.6f}**')
-    st.markdown('**Bước 1. Gradient** = tổng trên các mẫu của mini-batch (a: giá trị đi vào trọng số, '
-                'δ: sai số tại nơ-ron j)')
+    st.markdown('**Bước 1. Gradient** = tổng a·δ trên các mẫu của mini-batch')
     st.latex(r"\frac{\partial L}{\partial W_{ij}}=\sum_{n}a_{n,i}\,\delta_{n,j}")
     thu_tu = np.argsort(-np.abs(tich))[:5]
     st.dataframe(pd.DataFrame({'Mẫu n': thu_tu, 'a (đầu vào của lớp)': a[thu_tu], 'δ (sai số tại z)': d[thu_tu],
                                'a · δ': tich[thu_tu]}))
-    st.caption(f'Năm mẫu đóng góp lớn nhất. Cộng cả {n} mẫu: {tich.sum():.6f} = ∇W[{i}, {j}] = {lop["dW"][i, j]:.6f}')
-    ten_f, ten_df = TEN_HAM[lop['kich_hoat']]
-    if la_lop_cuoi:
-        st.caption('δ của lớp cuối = đạo hàm của hàm mất mát theo đầu ra (CrossEntropyLoss.chay_nguoc hoặc '
-                   'MSELoss.chay_nguoc trong calculus.py) nhân đạo hàm của hàm kích hoạt (lớp tuyến tính nên bằng 1).')
-    else:
-        st.caption(f'δ của lớp ẩn = (δ của lớp sau nhân Wᵀ) nhân {ten_df}(z) với {ten_df} là hàm tự viết trong calculus.py.')
-
-    st.markdown('**Bước 2. Vận tốc** (SGDMomentum.cap_nhat trong optimizers.py)')
+    st.write(f'Cộng cả {n} mẫu: {tich.sum():.6f} = ∇W[{i}, {j}] = {lop["dW"][i, j]:.6f}')
+    st.markdown('**Bước 2. Vận tốc**')
     v_truoc, g, v_sau = lop['v_truoc'][i, j], lop['dW'][i, j], lop['v_sau'][i, j]
     st.latex(rf"v=\gamma v_{{truoc}}+\alpha\nabla W={gamma}\cdot({v_truoc:.6f})+{lr}\cdot({g:.6f})={v_sau:.6f}")
     st.markdown('**Bước 3. Trọng số mới**')
     st.latex(rf"W_{{sau}}=W_{{truoc}}-v=({lop['W_truoc'][i, j]:.6f})-({v_sau:.6f})={lop['W_sau'][i, j]:.6f}")
-    sai_lech = abs(lop['W_sau'][i, j] - (lop['W_truoc'][i, j] - v_sau))
-    st.caption(f'Kiểm tra: chênh lệch giữa công thức và giá trị optimizer ghi vào mô hình = {sai_lech:.1e}')
 
 
 def hien_thi_buoc_cap_nhat(du_lieu, tao_mang, khoa):
@@ -135,17 +137,10 @@ def hien_thi_no_ron(lop, khoa, ten_lop):
                                'a_i · W[i, j]': tich[thu_tu]}))
     phan_dau, phan_con_lai = tich[thu_tu].sum(), tich.sum() - tich[thu_tu].sum()
     st.latex(rf"z_{{{j}}}=\sum_i a_iW_{{i,{j}}}+b_{{{j}}}=({phan_dau:.4f})+({phan_con_lai:.4f})+({lop.b[j]:.4f})={z[j]:.4f}")
-    if len(x) > len(thu_tu):
-        st.caption(f'{len(thu_tu)} đầu vào đóng góp lớn nhất, phần còn lại của {len(x) - len(thu_tu)} đầu vào cộng lại là {phan_con_lai:.4f}.')
-    else:
-        st.caption(f'Lớp này chỉ có {len(x)} đầu vào nên bảng đã hiển thị đủ tất cả.')
     ten_f = TEN_HAM.get(lop.kich_hoat, (None, None))[0]
     if ten_f:
         f = HAM_KICH_HOAT[lop.kich_hoat][0]
         st.latex(rf"a_{{{j}}}={ten_f}(z_{{{j}}})={ten_f}({z[j]:.4f})={float(f(z[j])):.4f}")
-        st.caption(f'{ten_f} là hàm tự viết trong calculus.py.')
-    else:
-        st.caption('Lớp tuyến tính: đầu ra a = z (không qua hàm kích hoạt).')
 
 
 def bang_softmax(logits):
@@ -180,8 +175,7 @@ def giai_thich_epoch(df, dong):
     if truoc is not None:
         bang['Thay đổi chuẩn trọng số'] = [hang[c] - truoc[c] for c in cot_w]
     st.dataframe(bang)
-    st.caption('Loss và chuẩn gradient là trung bình trên các mini-batch của epoch. Chuẩn trọng số ‖W‖ tính sau khi '
-               'epoch kết thúc, nên chênh lệch với epoch trước là tổng các bước cập nhật W = W - v trong epoch này.')
+
 
 def hien_thi_thong_tin_mo_hinh(nguon, cac_lop, thong_so, duong_dan=None):
     with st.expander('Thông tin mô hình đang dùng', expanded=True):
@@ -211,5 +205,4 @@ def hien_thi_thong_tin_mo_hinh(nguon, cac_lop, thong_so, duong_dan=None):
                               'Kích thước W': str(lop.W.shape), 'Số tham số': int(lop.W.size + lop.b.size)}
                              for i, lop in enumerate(cac_lop)])
         st.dataframe(bang, hide_index=True)
-        st.caption(f'Tổng số tham số: {int(bang["Số tham số"].sum())}')
-        
+        st.write(f'Tổng số tham số: {int(bang["Số tham số"].sum())}')

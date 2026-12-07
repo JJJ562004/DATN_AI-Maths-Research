@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi
-from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch,hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh, muc_chi_tiet, muc_giai_thich, muc_ket_qua
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
@@ -67,7 +67,7 @@ def bang_nham_lan_html(cm):
 
 
 def ly_thuyet(mo_ta, *cong_thuc):
-    with st.expander('Cơ sở lý thuyết (theo file tổng hợp)'):
+    with st.expander('Giải thích: cơ sở lý thuyết'):
         st.markdown(mo_ta)
         for ct in cong_thuc:
             st.latex(ct)
@@ -111,7 +111,6 @@ def lay_gia_tri(a, vi_tri):
 
 def giai_thich_diem_anh(kq):
     bo, canh, vi_du = kq['bo_chuan_hoa'], kq['b1']['canh'], kq['b2']['vi_du_goc']
-    st.markdown('**Chọn một điểm ảnh để xem nó được chuẩn hoá như thế nào** (ảnh gốc đầu tiên của tập mẫu)')
     cot1, cot2 = st.columns(2)
     with cot1:
         hang = int(st.slider('Hàng của điểm ảnh', 0, canh - 1, canh // 2, key='hl_gt_hang'))
@@ -125,8 +124,6 @@ def giai_thich_diem_anh(kq):
     z = (mm - mu) / sigma
     st.latex(rf"x^{{*}}=\frac{{x-x_{{\min}}}}{{x_{{\max}}-x_{{\min}}}}=\frac{{{x:.4f}-{x_min:.4f}}}{{{x_max:.4f}-{x_min:.4f}}}={mm:.4f}")
     st.latex(rf"z=\frac{{x^{{*}}-\mu}}{{\sigma}}=\frac{{{mm:.4f}-{mu:.4f}}}{{{sigma:.4f}}}={z:.4f}")
-    st.caption(f'Điểm ảnh số {p} (hàng {hang}, cột {cot}). μ và σ của điểm ảnh này do ThongKeMoTa.chuan_hoa_z_score '
-               f'(statistic.py) tính trên tập huấn luyện; min-max là code của dự án.')
 
 
 def giai_thich_chi_so_lop(cm, c):
@@ -159,7 +156,6 @@ def giai_thich_cap_nham(kq, dong):
     st.dataframe(bang)
     p_that = float(bang['Xác suất p_k'][that])
     st.latex(rf"p_k=\frac{{e^{{z_k-\max z}}}}{{\sum_j e^{{z_j-\max z}}}},\qquad L=-\log p_{{{that}}}=-\log({p_that:.6f})={-np.log(p_that + 1e-12):.4f}")
-    st.caption('softmax là hàm tự viết trong calculus.py; CrossEntropyLoss gọi nó rồi lấy -log xác suất của nhãn thật.')
 
 
 # ----------------------------------------------------------------------------- tab huấn luyện (mục B)
@@ -391,142 +387,134 @@ def hien_thi_ket_qua(kq):
     b1, b2, b3, b4, b5, b6 = kq['b1'], kq['b2'], kq['b3'], kq['b4'], kq['b5'], kq['b6']
     ham = kq.get('ham', {})
 
-    # ---- giai đoạn 1
     cac_tab = st.tabs(['1 · Dữ liệu', '2 · Xử lí', '3 · Tinh chỉnh', '4 · Huấn luyện', '5 · Đánh giá', '6 · Triển khai'])
     with cac_tab[0]:
-        st.subheader('Giai đoạn 1: Tập dữ liệu đầu vào chia thành 3 tập')
+        muc_ket_qua('dữ liệu chia thành 3 tập')
         st.dataframe(b1['bang_tap'])
-        cot1, cot2 = st.columns(2)
-        with cot1:
-            st.write('Số ảnh của từng chữ số trong mỗi tập')
-            st.bar_chart(b1['phan_bo'])
-        with cot2:
-            st.write('Mỗi chữ số một ảnh mẫu (tập huấn luyện)')
-            hien_thi_luoi(b1['anh_mau'], so_cot=5)
+        with muc_chi_tiet('số ảnh từng chữ số và ảnh mẫu'):
+            cot1, cot2 = st.columns(2)
+            with cot1:
+                st.write('Số ảnh của từng chữ số trong mỗi tập')
+                st.bar_chart(b1['phan_bo'])
+            with cot2:
+                st.write('Mỗi chữ số một ảnh mẫu')
+                hien_thi_luoi(b1['anh_mau'], so_cot=5)
         ly_thuyet('Mô hình được học bằng cách tối thiểu hoá rủi ro thực nghiệm trên tập huấn luyện. '
-                  'Tập tinh chỉnh (validation) để chọn siêu tham số và phát hiện quá khớp, '
-                  'tập kiểm thử chỉ dùng một lần ở cuối để đo khả năng tổng quát hoá.',
+                  'Tập tinh chỉnh dùng để chọn siêu tham số và phát hiện quá khớp, '
+                  'tập kiểm thử chỉ dùng một lần ở cuối.',
                   r"R_{emp}(\theta)=\frac{1}{N}\sum_{n=1}^{N}\ell\big(y_n,f(x_n,\theta)\big)")
-        hien_thi_ham_da_dung(ham.get('b1'), 'Chia tập (chia_tap) và mã hoá one-hot (one_hot) là code của dự án trong du_lieu_mnist.py.')
+        hien_thi_ham_da_dung(ham.get('b1'))
 
     with cac_tab[1]:
-        st.subheader('Giai đoạn 2: Xử lí dữ liệu')
-        st.write('Thống kê trên 5000 ảnh huấn luyện đầu tiên qua từng bước biến đổi')
+        muc_ket_qua('thống kê ảnh qua từng bước xử lí')
         st.dataframe(b2['bang_thong_ke'])
-        st.write('Một ảnh qua từng bước (ảnh được kéo giãn về 0-255 chỉ để hiển thị)')
-        hien_thi_luoi(b2['anh_vi_du'], so_cot=4)
-        hien_thi_luoi(b2['anh_mu_sigma'], so_cot=4)
-        giai_thich_diem_anh(kq)
-        ly_thuyet('Các tham số (x_min, x_max, μ, σ) chỉ được học từ tập huấn luyện rồi '
-                  'dùng lại cho tập tinh chỉnh, tập kiểm thử và ảnh người dùng.',
+        with muc_chi_tiet('một ảnh qua từng bước (kéo giãn về 0-255 chỉ để hiển thị)'):
+            hien_thi_luoi(b2['anh_vi_du'], so_cot=4)
+            hien_thi_luoi(b2['anh_mu_sigma'], so_cot=4)
+        with muc_giai_thich('một điểm ảnh được chuẩn hoá như thế nào'):
+            giai_thich_diem_anh(kq)
+        ly_thuyet('Các tham số (x_min, x_max, μ, σ) chỉ học từ tập huấn luyện rồi '
+                  'dùng lại cho các tập còn lại và ảnh người dùng.',
                   r"x^{*}=\frac{x-x_{\min}}{x_{\max}-x_{\min}}",
                   r"x^{*}=\frac{x-\hat{\mu}}{\hat{\sigma}}")
-        hien_thi_ham_da_dung(ham.get('b2'), 'Min-max là code của dự án; z-score gọi ThongKeMoTa.chuan_hoa_z_score.')
+        hien_thi_ham_da_dung(ham.get('b2'))
 
     with cac_tab[2]:
-        st.subheader('Giai đoạn 3: Tinh chỉnh tốc độ học')
-        dong_lr = chon_dong(b3['bang'], 'hl_chon_lr', 'Bấm vào một tốc độ học để xem bước cập nhật trọng số đầu tiên với tốc độ đó.')
+        muc_ket_qua(f"chọn tốc độ học {b3['lr_tot']} (độ chính xác tập tinh chỉnh {b3['acc_tot']:.4f})")
+        dong_lr = chon_dong(b3['bang'], 'hl_chon_lr', 'Bấm vào một tốc độ học để xem bước cập nhật trọng số.')
         if dong_lr is not None and 'phat_lai' in kq:
             lr_xem = float(b3['bang']['Tốc độ học'].iloc[dong_lr])
             pl = kq['phat_lai']
-            st.markdown(f'**Các bước cập nhật trọng số đầu tiên với tốc độ học α = {lr_xem}**')
+            st.markdown(f'#### Giải thích: bước cập nhật trọng số đầu tiên với α = {lr_xem}')
             hien_thi_buoc_cap_nhat(pl, lambda: tao_mo_hinh(pl['so_dau_vao'], cau_hinh, lr_xem), 'hl_pl3')
-        st.success(f"Chọn tốc độ học {b3['lr_tot']} (độ chính xác tập tinh chỉnh {b3['acc_tot']:.4f})")
-        cot1, cot2 = st.columns(2)
-        with cot1:
-            st.write('Độ chính xác tập tinh chỉnh qua từng epoch')
-            st.line_chart(b3['val_acc'])
-        with cot2:
-            st.write('Loss huấn luyện qua từng epoch')
-            st.line_chart(b3['loss'])
-        ly_thuyet('Bước học γ quá nhỏ thì hội tụ chậm, quá lớn thì bước vượt qua điểm tối ưu và có thể phân kỳ.',
+        with muc_chi_tiet('biểu đồ độ chính xác và loss theo epoch'):
+            cot1, cot2 = st.columns(2)
+            with cot1:
+                st.write('Độ chính xác tập tinh chỉnh')
+                st.line_chart(b3['val_acc'])
+            with cot2:
+                st.write('Loss huấn luyện')
+                st.line_chart(b3['loss'])
+        ly_thuyet('Bước học quá nhỏ thì hội tụ chậm, quá lớn thì có thể phân kỳ.',
                   r"W\leftarrow W-\alpha\,\nabla_W L")
-        hien_thi_ham_da_dung(ham.get('b3'), 'Mỗi lần thử một tốc độ học tạo một SGDMomentum mới; lan truyền xuôi và ngược gọi hàm kích hoạt và đạo hàm của chúng; softmax nằm trong CrossEntropyLoss.')
+        hien_thi_ham_da_dung(ham.get('b3'))
 
     with cac_tab[3]:
-        st.subheader('Giai đoạn 4: Huấn luyện mô hình cuối')
-        st.write('Cấu trúc mạng')
-        st.dataframe(b4['cac_lop'])
-        st.write(f"Bảng theo từng epoch (tốc độ học {b4['lr']}): loss, độ chính xác, chuẩn gradient ‖∇W‖ "
-                 f"và chuẩn trọng số ‖W‖ của từng lớp")
         df = b4['bang_epoch']
-        dong_ep = chon_dong(df, 'hl_chon_epoch', 'Bấm vào một epoch để xem chi tiết.')
-        if dong_ep is not None:
-            giai_thich_epoch(df, dong_ep)
         chi_muc = df.set_index('Epoch')
+        muc_ket_qua(f"loss và độ chính xác theo epoch (tốc độ học {b4['lr']})")
         cot1, cot2 = st.columns(2)
         with cot1:
-            st.write('Loss huấn luyện và loss kiểm định')
+            st.write('Loss huấn luyện và kiểm định')
             st.line_chart(chi_muc[['Loss huấn luyện', 'Loss kiểm định']])
-            st.write('Chuẩn gradient ‖∇W‖ của từng lớp (trung bình các mini-batch trong epoch)')
-            st.line_chart(chi_muc[[c for c in df.columns if c.startswith('‖∇W')]])
         with cot2:
-            st.write('Độ chính xác tập kiểm định')
+            st.write('Độ chính xác kiểm định')
             st.line_chart(chi_muc[['Acc kiểm định']])
-            st.write('Chuẩn trọng số ‖W‖ của từng lớp')
+        with muc_chi_tiet('bảng từng epoch (bấm vào một dòng để xem chi tiết epoch đó)'):
+            dong_ep = chon_dong(df, 'hl_chon_epoch', 'Bấm vào một epoch.')
+            if dong_ep is not None:
+                giai_thich_epoch(df, dong_ep)
+        with muc_chi_tiet('cấu trúc mạng, chuẩn gradient, chuẩn trọng số'):
+            st.dataframe(b4['cac_lop'])
+            st.write('Chuẩn gradient ‖∇W‖ từng lớp')
+            st.line_chart(chi_muc[[c for c in df.columns if c.startswith('‖∇W')]])
+            st.write('Chuẩn trọng số ‖W‖ từng lớp')
             st.line_chart(chi_muc[[c for c in df.columns if c.startswith('‖W')]])
+            st.write('Gradient của một mini-batch sau khi huấn luyện xong')
+            st.dataframe(b4['grad_cuoi'])
         if 'phat_lai' in kq:
             pl = kq['phat_lai']
-            st.markdown('**Trọng số được cập nhật như thế nào**')
-            st.caption('Phát lại đúng các bước cập nhật đầu tiên của epoch 1 (cùng khởi tạo, cùng thứ tự mini-batch) '
-                       'để thấy từng con số tạo ra trọng số mới.')
-            hien_thi_buoc_cap_nhat(pl, lambda: tao_mo_hinh(pl['so_dau_vao'], cau_hinh, b4['lr']), 'hl_pl4')
-        st.write('Gradient của một mini-batch sau khi huấn luyện xong, theo từng lớp')
-        st.dataframe(b4['grad_cuoi'])
-        st.caption('Loss huấn luyện giảm nhưng loss kiểm định tăng trở lại là dấu hiệu quá khớp (overfitting).')
-        ly_thuyet('Lan truyền xuôi tính loss. Lan truyền ngược áp dụng quy tắc chuỗi từ đầu ra về đầu vào, '
-                  'tái sử dụng đạo hàm trung gian của tầng sau. Trọng số được cập nhật bằng Gradient Descent có quán tính '
-                  'trên từng mini-batch (SGD).',
+            with muc_giai_thich('trọng số được cập nhật như thế nào'):
+                hien_thi_buoc_cap_nhat(pl, lambda: tao_mo_hinh(pl['so_dau_vao'], cau_hinh, b4['lr']), 'hl_pl4')
+        ly_thuyet('Lan truyền xuôi tính loss. Lan truyền ngược áp dụng quy tắc chuỗi từ đầu ra về đầu vào. '
+                  'Trọng số được cập nhật bằng SGD có quán tính trên từng mini-batch.',
                   r"y=(f_K\circ f_{K-1}\circ\cdots\circ f_1)(x),\qquad a_l=\sigma(a_{l-1}W_l+b_l)",
                   r"\frac{\partial L}{\partial W_l}=a_{l-1}^{\top}\delta_l,\qquad \delta_{l-1}=(\delta_l W_l^{\top})\odot\sigma'(z_{l-1})",
                   r"v\leftarrow\gamma v+\alpha\nabla_W L,\qquad W\leftarrow W-v")
-        hien_thi_ham_da_dung(ham.get('b4'), 'Chuẩn gradient và chuẩn trọng số tính bằng np.linalg.norm của NumPy, không dùng chuan_l2 của thư viện.')
+        hien_thi_ham_da_dung(ham.get('b4'))
 
     with cac_tab[4]:
-        st.subheader('Giai đoạn 5: Đánh giá trên tập kiểm thử')
+        muc_ket_qua('chỉ số trên tập kiểm thử')
         c1, c2, c3, c4 = st.columns(4)
         c1.metric('Accuracy', f"{b5['acc']:.4f}")
         c2.metric('Loss (cross-entropy)', f"{b5['loss']:.4f}")
         c3.metric('F1 trung bình', f"{b5['macro'][2]:.4f}")
         c4.metric('Số ảnh đoán sai', b5['so_loi'])
         st.write('Precision, Recall, F1 theo từng chữ số')
-        dong_lop = chon_dong(b5['bang_lop'], 'hl_chon_lop', 'Bấm vào một chữ số để xem cách tính Precision, Recall, F1.')
-        if dong_lop is not None:
-            giai_thich_chi_so_lop(b5['cm'], dong_lop)
         st.bar_chart(b5['bang_lop'][['Precision', 'Recall', 'F1']])
-        st.write('Ma trận nhầm lẫn (hàng: nhãn thật, cột: dự đoán; xanh = đoán đúng, đỏ = bị nhầm)')
-        st.markdown(bang_nham_lan_html(b5['cm']), unsafe_allow_html=True)
-        cot1, cot2 = st.columns(2)
-        with cot1:
-            st.write('Các cặp chữ số bị nhầm nhiều nhất')
-            dong_cap = chon_dong(b5['cap_nham'], 'hl_chon_cap', 'Bấm vào một cặp để xem các ảnh bị nhầm.')
-        with cot2:
-            st.write('Độ tin cậy của mô hình khi đoán đúng và đoán sai')
+        with muc_chi_tiet('ma trận nhầm lẫn (hàng: nhãn thật, cột: dự đoán)'):
+            st.markdown(bang_nham_lan_html(b5['cm']), unsafe_allow_html=True)
+        with muc_giai_thich('cách tính Precision, Recall, F1 của một chữ số'):
+            dong_lop = chon_dong(b5['bang_lop'], 'hl_chon_lop', 'Bấm vào một chữ số.')
+            if dong_lop is not None:
+                giai_thich_chi_so_lop(b5['cm'], dong_lop)
+        with muc_chi_tiet('các cặp chữ số bị nhầm nhiều nhất'):
+            dong_cap = chon_dong(b5['cap_nham'], 'hl_chon_cap', 'Bấm vào một cặp để xem ảnh bị nhầm.')
+            if dong_cap is not None:
+                giai_thich_cap_nham(kq, dong_cap)
+        with muc_chi_tiet('độ tin cậy khi đoán đúng và đoán sai'):
             st.bar_chart(b5['do_tin_cay'])
-        if dong_cap is not None:
-            giai_thich_cap_nham(kq, dong_cap)
         if b5['anh_loi']:
-            st.write('Một số ảnh bị đoán sai')
-            hien_thi_luoi(b5['anh_loi'], so_cot=6)
-        ly_thuyet('Với hàm kích hoạt softmax ở đầu ra, mạng ước lượng xác suất có điều kiện P(Y=k | X=x). '
-                  'Cross-entropy là hàm mất mát cho bài toán phân loại.',
+            with muc_chi_tiet('một số ảnh bị đoán sai'):
+                hien_thi_luoi(b5['anh_loi'], so_cot=6)
+        ly_thuyet('Với softmax ở đầu ra, mạng ước lượng xác suất có điều kiện P(Y=k | X=x). '
+                  'Cross-entropy là hàm mất mát của bài toán phân loại.',
                   r"p_k=\frac{e^{z_k}}{\sum_j e^{z_j}},\qquad L=-\frac{1}{N}\sum_{n}\sum_{k}y_{nk}\log p_{nk},\qquad \frac{\partial L}{\partial z}=\frac{p-y}{N}",
                   r"\text{Precision}=\frac{TP}{TP+FP},\quad \text{Recall}=\frac{TP}{TP+FN},\quad F_1=\frac{2\,\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}")
-        hien_thi_ham_da_dung(ham.get('b5'), 'Các chỉ số (accuracy, precision, recall, F1, ma trận nhầm lẫn) nằm trong chi_so.py của dự án.')
+        hien_thi_ham_da_dung(ham.get('b5'))
 
     with cac_tab[5]:
-        st.subheader('Giai đoạn 6: Triển khai mô hình')
+        muc_ket_qua('lưu và tải lại mô hình')
         if b6['da_luu']:
-            st.success(f"Đã lưu bộ chuẩn hoá và mô hình vào {b6['duong_dan']} ({b6['kich_thuoc_kb']:.1f} KB). "
-                       f"Tải lại từ file và dự đoán 200 ảnh kiểm thử đầu tiên khớp {b6['ti_le_khop']:.0%} với mô hình trong bộ nhớ.")
+            st.success(f"Đã lưu vào {b6['duong_dan']} ({b6['kich_thuoc_kb']:.1f} KB). "
+                       f"Tải lại và dự đoán 200 ảnh kiểm thử khớp {b6['ti_le_khop']:.0%} với mô hình trong bộ nhớ.")
         else:
-            st.info('Chưa lưu mô hình ra file (đang bỏ chọn ô lưu). Mô hình vẫn dùng được ở tab dự đoán trong phiên này.')
-        st.write('Dự đoán thử 5 ảnh đầu tiên của tập kiểm thử')
-        hien_thi_luoi(b6['mau'], so_cot=5)
-        hien_thi_ham_da_dung(ham.get('b6'), 'Bước tải lại file chạy lại lan truyền xuôi nên các hàm kích hoạt được gọi lại.')
+            st.info('Chưa lưu mô hình ra file (đang bỏ chọn ô lưu).')
+        with muc_chi_tiet('dự đoán thử 5 ảnh đầu tiên của tập kiểm thử'):
+            hien_thi_luoi(b6['mau'], so_cot=5)
+        hien_thi_ham_da_dung(ham.get('b6'))
 
     hien_thi_tong_hop(ham, TEN_GIAI_DOAN)
-    st.info('Sang tab "Dự đoán ảnh" (cùng mục B) để tải ảnh của bạn lên và xem mô hình dự đoán.')
 
 
 def hien_thi_huan_luyen_mnist():
@@ -596,31 +584,11 @@ def hien_thi_chi_tiet(bo, mo_hinh, canh, vector, ket_qua_anh, nhan_that):
 
 def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan_that):
     vector = np.asarray(vector, float).reshape(1, -1)
+    khoa = f"dd{st.session_state.get('dd_chon', 0)}"
 
-    st.subheader('Giai đoạn 1: Tiền xử lí ảnh')
-    if ket_qua_anh is not None:
-        dao = 'có' if ket_qua_anh['dao_mau'] else 'không'
-        hien_thi_luoi([(ket_qua_anh['goc'], f"Ảnh gốc {ket_qua_anh['goc'].shape[1]}x{ket_qua_anh['goc'].shape[0]}"),
-                       (np.clip(ket_qua_anh['xam'], 0, 255).astype(np.uint8), 'Ảnh xám'),
-                       (np.clip(ket_qua_anh['sach'], 0, 255).astype(np.uint8), f'Đảo màu: {dao}, bỏ nền'),
-                       (np.clip(ket_qua_anh['chu_so'], 0, 255).astype(np.uint8), 'Cắt sát chữ số'),
-                       (anh_hien_thi(ket_qua_anh['khung'], canh), f'Đưa về {canh}x{canh}, căn giữa')], so_cot=5)
-    else:
-        st.write('Ảnh mẫu lấy trực tiếp từ tập kiểm thử nên bỏ qua bước tiền xử lí ảnh.')
-        hien_thi_luoi([(anh_hien_thi(vector, canh), f'Ảnh {canh}x{canh}')], so_cot=5)
-
-    hien_thi_ham_da_dung([], 'Tiền xử lí ảnh dùng PIL và NumPy (xu_ly_anh.py của dự án).')
-
-    st.subheader('Giai đoạn 2: Chuẩn hoá bằng tham số học từ tập huấn luyện')
     td.bat_dau()
     cac_buoc = cac_buoc_chuan_hoa(bo, vector)
     ham2 = td.ket_thuc()
-    st.dataframe(pd.DataFrame([thong_ke(ten, a) for ten, a in cac_buoc]))
-    if not bo.so_thanh_phan_pca:
-        hien_thi_luoi([(anh_hien_thi(a, canh), ten) for ten, a in cac_buoc], so_cot=4)
-
-    hien_thi_ham_da_dung(ham2)
-
     td.bat_dau()
     x = bo.transform(vector)
     logits = mo_hinh.chay_xuoi(x)[0]
@@ -628,71 +596,92 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
     td.bat_dau()
     xac_suat = softmax(logits.reshape(1, -1))[0]
     ham4 = td.ket_thuc()
-
-    st.subheader('Giai đoạn 3: Lan truyền xuôi qua từng lớp')
-    hang = []
-    for i, lop in enumerate(mo_hinh.cac_lop, start=1):
-        z = lop.z
-        a = HAM_KICH_HOAT[lop.kich_hoat][0](z)
-        dong = {'Lớp': i, 'Loại': f'Dense({lop.so_no_ron})', 'Kích hoạt': lop.kich_hoat or 'tuyến tính (logits)',
-                'z nhỏ nhất': float(z.min()), 'z trung bình': float(z.mean()), 'z lớn nhất': float(z.max()),
-                'Tỉ lệ nơ-ron có a > 0': float((a > 0).mean()) if lop.kich_hoat == 'relu' else None}
-        hang.append(dong)
-    st.dataframe(pd.DataFrame(hang))
-    for i, lop in enumerate(mo_hinh.cac_lop, start=1):
-        a = HAM_KICH_HOAT[lop.kich_hoat][0](lop.z)[0]
-        ten = f'Lớp {i}: đầu ra a của {len(a)} nơ-ron' if lop.kich_hoat else f'Lớp {i}: logits z của 10 chữ số'
-        with st.expander(ten, expanded=(lop.kich_hoat is None)):
-            st.bar_chart(pd.DataFrame({'giá trị': a}, index=[str(j) for j in range(len(a))]))
-
-    st.markdown('**Chọn một nơ-ron để xem nó tính ra giá trị như thế nào**')
-    chi_so_lop = int(st.selectbox('Lớp', list(range(len(mo_hinh.cac_lop))), key='dd_no_ron_lop',
-                                  format_func=lambda i: f'Lớp {i + 1}'))
-    hien_thi_no_ron(mo_hinh.cac_lop[chi_so_lop], f'dd_no_ron_{chi_so_lop}', f'lớp {chi_so_lop + 1}')
-    hien_thi_ham_da_dung(ham3, 'Mỗi lớp ẩn gọi hàm kích hoạt của nó; lớp cuối tuyến tính (logits) nên không gọi hàm nào.')
-
-    st.subheader('Giai đoạn 4: Softmax và kết quả dự đoán')
     du_doan = int(np.argmax(xac_suat))
     thu_tu = np.argsort(xac_suat)[::-1]
-    c1, c2 = st.columns(2)
-    c1.metric('Chữ số dự đoán', du_doan)
-    c2.metric('Độ tin cậy', f'{xac_suat[du_doan]:.2%}')
-    bang = pd.DataFrame({'Logit z': logits, 'Xác suất p': xac_suat}, index=[str(k) for k in range(SO_LOP)])
-    cot1, cot2 = st.columns(2)
-    with cot1:
-        st.dataframe(bang)
-    with cot2:
+
+    cac_tab = ['1. Tiền xử lí ảnh', '2. Chuẩn hoá', '3. Qua các lớp', '4. Softmax và dự đoán']
+    if nhan_that is not None:
+        cac_tab.append('5. So với nhãn thật')
+    tabs = st.tabs(cac_tab)
+
+    with tabs[0]:
+        muc_ket_qua('ảnh đưa vào mô hình')
+        if ket_qua_anh is not None:
+            hien_thi_luoi([(ket_qua_anh['goc'], 'Ảnh gốc'),
+                           (anh_hien_thi(ket_qua_anh['khung'], canh), f'Đưa vào mô hình ({canh}x{canh})')], so_cot=2)
+            dao = 'có' if ket_qua_anh['dao_mau'] else 'không'
+            with muc_giai_thich(f'các bước biến đổi ảnh (đảo màu: {dao})'):
+                hien_thi_luoi([(ket_qua_anh['goc'], 'Ảnh gốc'),
+                               (np.clip(ket_qua_anh['xam'], 0, 255).astype(np.uint8), 'Ảnh xám'),
+                               (np.clip(ket_qua_anh['sach'], 0, 255).astype(np.uint8), 'Bỏ nền'),
+                               (np.clip(ket_qua_anh['chu_so'], 0, 255).astype(np.uint8), 'Cắt sát chữ số'),
+                               (anh_hien_thi(ket_qua_anh['khung'], canh), 'Căn giữa')], so_cot=5)
+        else:
+            hien_thi_luoi([(anh_hien_thi(vector, canh), f'Ảnh mẫu {canh}x{canh}')], so_cot=2)
+
+    with tabs[1]:
+        muc_ket_qua('ảnh trước và sau chuẩn hoá')
+        hien_thi_luoi([(anh_hien_thi(cac_buoc[0][1], canh), 'Trước chuẩn hoá'),
+                       (anh_hien_thi(cac_buoc[-1][1], canh), 'Sau chuẩn hoá')], so_cot=2)
+        with muc_giai_thich('thống kê từng bước chuẩn hoá'):
+            st.dataframe(pd.DataFrame([thong_ke(ten, a) for ten, a in cac_buoc]))
+        hien_thi_ham_da_dung(ham2)
+
+    with tabs[2]:
+        muc_ket_qua('tín hiệu đi qua từng lớp')
+        hang = []
+        for i, lop in enumerate(mo_hinh.cac_lop, start=1):
+            z = lop.z
+            a = HAM_KICH_HOAT[lop.kich_hoat][0](z)
+            hang.append({'Lớp': i, 'Loại': f'Dense({lop.so_no_ron})',
+                         'Kích hoạt': lop.kich_hoat or 'tuyến tính (logits)',
+                         'z nhỏ nhất': float(z.min()), 'z lớn nhất': float(z.max()),
+                         'Tỉ lệ nơ-ron có a > 0': float((a > 0).mean()) if lop.kich_hoat == 'relu' else None})
+        st.dataframe(pd.DataFrame(hang))
+        with muc_chi_tiet('đầu ra của từng lớp'):
+            for i, lop in enumerate(mo_hinh.cac_lop, start=1):
+                a = HAM_KICH_HOAT[lop.kich_hoat][0](lop.z)[0]
+                st.write(f'Lớp {i}: ' + (f'đầu ra a của {len(a)} nơ-ron' if lop.kich_hoat else 'logits z của 10 chữ số'))
+                st.bar_chart(pd.DataFrame({'giá trị': a}, index=[str(j) for j in range(len(a))]))
+        with muc_giai_thich('một nơ-ron tính ra giá trị như thế nào'):
+            chi_so_lop = int(st.selectbox('Lớp', list(range(len(mo_hinh.cac_lop))), key=f'{khoa}_lop',
+                                          format_func=lambda i: f'Lớp {i + 1}'))
+            hien_thi_no_ron(mo_hinh.cac_lop[chi_so_lop], f'{khoa}_no_ron_{chi_so_lop}', f'lớp {chi_so_lop + 1}')
+        hien_thi_ham_da_dung(ham3)
+
+    with tabs[3]:
+        muc_ket_qua('dự đoán của mô hình')
+        c1, c2 = st.columns(2)
+        c1.metric('Chữ số dự đoán', du_doan)
+        c2.metric('Độ tin cậy', f'{xac_suat[du_doan]:.2%}')
+        bang = pd.DataFrame({'Logit z': logits, 'Xác suất p': xac_suat}, index=[str(k) for k in range(SO_LOP)])
         st.bar_chart(bang[['Xác suất p']])
-    st.write('Ba khả năng cao nhất')
-    st.dataframe(pd.DataFrame({'Hạng': [1, 2, 3], 'Chữ số': [int(k) for k in thu_tu[:3]],
-                               'Xác suất': [float(xac_suat[k]) for k in thu_tu[:3]]}))
-
-    hien_thi_ham_da_dung(ham4)
-    with st.expander('Softmax tính ra xác suất như thế nào'):
-        st.dataframe(bang_softmax(logits))
-        st.latex(r"p_k=\frac{e^{z_k-\max z}}{\sum_j e^{z_j-\max z}}")
-
-    if not bo.so_thanh_phan_pca:
-        d_logit = np.eye(SO_LOP)[du_doan].reshape(1, -1)
-        td.bat_dau()
-        for lop in reversed(mo_hinh.cac_lop):
-            d_logit = lop.chay_nguoc(d_logit)
-        ham_nhay = td.ket_thuc()
-        st.write('Điểm ảnh nào ảnh hưởng nhiều nhất đến dự đoán: |∂z_dự_đoán / ∂x| tính bằng lan truyền ngược')
-        hien_thi_luoi([(anh_hien_thi(np.abs(d_logit[0]), canh), 'Độ nhạy theo điểm ảnh (sáng = ảnh hưởng nhiều)')],
-                      so_cot=4)
-        hien_thi_ham_da_dung(ham_nhay, tieu_de='Hàm tự viết đã dùng để tính độ nhạy (lan truyền ngược)')
+        with muc_giai_thich('softmax đổi logits thành xác suất'):
+            st.dataframe(bang_softmax(logits))
+            st.latex(r"p_k=\frac{e^{z_k-\max z}}{\sum_j e^{z_j-\max z}}")
+        if not bo.so_thanh_phan_pca:
+            with muc_giai_thich('điểm ảnh nào ảnh hưởng nhiều nhất đến dự đoán'):
+                d_logit = np.eye(SO_LOP)[du_doan].reshape(1, -1)
+                for lop in reversed(mo_hinh.cac_lop):
+                    d_logit = lop.chay_nguoc(d_logit)
+                hien_thi_luoi([(anh_hien_thi(np.abs(d_logit[0]), canh), 'Sáng = ảnh hưởng nhiều')], so_cot=2)
+        hien_thi_ham_da_dung(ham4)
 
     if nhan_that is not None:
-        st.subheader('Giai đoạn 5: Đánh giá so với nhãn thật')
-        p_that = float(xac_suat[nhan_that])
-        hang_ap_dung = int(np.where(thu_tu == nhan_that)[0][0]) + 1
-        st.dataframe(pd.DataFrame([{'Nhãn thật': nhan_that, 'Dự đoán': du_doan,
-                                    'Kết quả': 'ĐÚNG' if nhan_that == du_doan else 'SAI',
-                                    'Xác suất của nhãn thật': p_that,
-                                    'Loss cross-entropy = -log p': float(-np.log(p_that + 1e-12)),
-                                    'Hạng của nhãn thật': hang_ap_dung}]))
-        hien_thi_ham_da_dung([], 'Loss = -log p tính bằng np.log của NumPy.')
+        with tabs[4]:
+            p_that = float(xac_suat[nhan_that])
+            muc_ket_qua('đúng hay sai')
+            if nhan_that == du_doan:
+                st.success(f'ĐÚNG: nhãn thật {nhan_that}, mô hình dự đoán {du_doan}.')
+            else:
+                st.error(f'SAI: nhãn thật {nhan_that}, mô hình dự đoán {du_doan}.')
+            with muc_giai_thich('loss của ảnh này'):
+                hang_that = int(np.where(thu_tu == nhan_that)[0][0]) + 1
+                st.dataframe(pd.DataFrame([{'Xác suất của nhãn thật': p_that,
+                                            'Loss = -log p': float(-np.log(p_that + 1e-12)),
+                                            'Hạng của nhãn thật': hang_that}]))
+                st.latex(r"\ell=-\log p_y")
+
     ly_thuyet('Ảnh đi qua chuỗi hàm hợp f_K ∘ … ∘ f_1. Lớp cuối cho logits z, softmax đổi logits thành xác suất. '
               'Cross-entropy của một ảnh với nhãn thật y là -log p_y.',
               r"a_l=\sigma(a_{l-1}W_l+b_l),\qquad p_k=\frac{e^{z_k}}{\sum_j e^{z_j}}",
@@ -727,9 +716,8 @@ def hien_thi_du_doan_mnist():
     with cot1:
         tep_tai = st.file_uploader('Tải một hoặc nhiều ảnh chữ số', type=['png', 'jpg', 'jpeg', 'bmp', 'webp'],
                                    accept_multiple_files=True, key='dd_tep')
-    with cot2:
-        che_do_dao = st.radio('Đảo màu', ['Tự động', 'Không đảo', 'Đảo'], key='dd_dao')
-    dao = {'Tự động': None, 'Không đảo': False, 'Đảo': True}[che_do_dao]
+
+    dao = None
 
     danh_sach, loi_tep = [], []
     for tep in tep_tai or []:
@@ -764,12 +752,17 @@ def hien_thi_du_doan_mnist():
 
     chon = 0
     if len(danh_sach) > 1:
-        chon = st.selectbox('Xem chi tiết từng giai đoạn của ảnh', list(range(len(danh_sach))),
-                            format_func=lambda i: danh_sach[i]['ten'], key='dd_chon')
+        chon = st.radio('Chọn ảnh để xem chi tiết các giai đoạn', list(range(len(danh_sach))),
+                        format_func=lambda i: f"{i + 1}. {danh_sach[i]['ten']}",
+                        horizontal=True, key='dd_chon')
     muc = danh_sach[chon]
     nhan_that = muc['nhan']
     if nhan_that is None:
-        lua_chon = st.selectbox('Nhãn thật của ảnh (nếu bạn biết, để đánh giá)', ['Không biết'] + list(range(SO_LOP)),
+        lua_chon = st.selectbox('Nhãn thật của ảnh (nếu biết)', ['Không biết'] + list(range(SO_LOP)),
                                 key=f'dd_nhan_{chon}')
         nhan_that = None if lua_chon == 'Không biết' else int(lua_chon)
-    hien_thi_chi_tiet(bo, mo_hinh, canh, muc['vector'], muc['anh'], nhan_that)
+    try:
+        hien_thi_chi_tiet(bo, mo_hinh, canh, muc['vector'], muc['anh'], nhan_that)
+    except Exception as loi:
+        st.error(f'Lỗi khi hiển thị chi tiết ảnh {chon + 1}')
+        st.exception(loi)

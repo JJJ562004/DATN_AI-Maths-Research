@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
-from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat,hien_thi_no_ron, hien_thi_thong_tin_mo_hinh
+from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh, muc_chi_tiet, muc_giai_thich, muc_ket_qua
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong
 from src.core.mo_hinh_mnist import LopDense, MoHinhTuanTu
@@ -121,7 +121,6 @@ def tao_mang_thoi_tiet(so_dau_vao, cau_hinh, so_dau_ra, tocdohoc):
 
 def giai_thich_dac_trung(kq):
     ch, b2 = kq['mo_hinh'].chuan_hoa, kq['b2']
-    st.markdown('**Chọn một ngày để xem nó được đổi thành đặc trưng như thế nào**')
     ngay = st.date_input('Ngày', value=datetime.date(2023, 7, 15), key='tt_gt_ngay')
     d = pd.Timestamp(ngay).dayofyear
     goc = 2 * np.pi * (d - 1) / 365.25
@@ -133,7 +132,6 @@ def giai_thich_dac_trung(kq):
         hang.append({'Đặc trưng': ten, 'Công thức': f'{ten[:3]}({bac}·θ)', 'Giá trị gốc': tho, 'μ': ch.mu_x[k],
                      'σ': ch.sigma_x[k], 'z = (x-μ)/σ': (tho - ch.mu_x[k]) / ch.sigma_x[k]})
     st.dataframe(pd.DataFrame(hang))
-    st.caption('μ, σ do ThongKeMoTa.chuan_hoa_z_score (statistic.py) tính trên tập huấn luyện.')
 
 
 def giai_thich_muc_tieu(kq, dong):
@@ -150,7 +148,6 @@ def giai_thich_muc_tieu(kq, dong):
         st.write('Cột này không lấy log, giữ nguyên y.')
     mu, sigma = float(ch.mu_y[j]), float(ch.sigma_y[j])
     st.latex(rf"z=\frac{{y'-\mu}}{{\sigma}}=\frac{{{y1:.4f}-{mu:.4f}}}{{{sigma:.4f}}}={(y1 - mu) / sigma:.4f}")
-    st.caption('Khi dự đoán, mạng cho ra z rồi làm ngược lại: y\' = z·σ + μ, rồi expm1 nếu là lượng mưa.')
 
 
 def giai_thich_chi_so(kq, dong):
@@ -165,7 +162,6 @@ def giai_thich_chi_so(kq, dong):
     st.latex(rf"MAE=\frac{{\sum|y-\hat y|}}{{N}}=\frac{{{sae:.2f}}}{{{n}}}={sae / n:.4f}")
     st.latex(rf"RMSE=\sqrt{{\frac{{SSE}}{{N}}}}=\sqrt{{\frac{{{sse:.2f}}}{{{n}}}}}={np.sqrt(sse / n):.4f}")
     st.latex(rf"R^2=1-\frac{{SSE}}{{SST}}=1-\frac{{{sse:.2f}}}{{{sst:.2f}}}={1 - sse / max(sst, 1e-12):.4f}")
-    st.caption('SST là tổng bình phương chênh lệch so với trung bình thực tế; R² gần 0 nghĩa là không hơn việc luôn đoán trung bình.')
 
 
 def giai_thich_ngay_te_nhat(kq, dong):
@@ -357,135 +353,130 @@ def hien_thi_ket_qua(kq):
 
     cac_tab = st.tabs(['1 · Dữ liệu', '2 · Xử lí', '3 · Tinh chỉnh', '4 · Huấn luyện', '5 · Đánh giá', '6 · Triển khai'])
     with cac_tab[0]:
-        st.subheader('Giai đoạn 1: Dữ liệu đầu vào và chia thành 3 tập')
-        st.write(f"Nguồn: {kq['noi_dung']}. Tổng {len(df)} ngày, đã bỏ {b1['so_dong_bo']} ngày thiếu số liệu.")
+        muc_ket_qua(f"dữ liệu {len(df)} ngày chia thành 3 tập")
         if cau_hinh['nguon'] == 'mo_phong':
-            st.warning('Đây là dữ liệu mô phỏng chỉ để thử giao diện, kết quả không phản ánh thời tiết thật.')
+            st.warning('Dữ liệu mô phỏng, chỉ để thử giao diện.')
         st.dataframe(b1['bang_tap'])
-        st.write('Thống kê mô tả của từng đại lượng')
-        st.dataframe(b1['thong_ke'])
-        chon = st.selectbox('Đại lượng để vẽ', cac_cot, key='tt_ve_cot', format_func=ten_hien_thi)
-        cot1, cot2 = st.columns(2)
-        with cot1:
-            st.write('Chuỗi theo ngày, tô riêng từng tập (chia theo thứ tự thời gian, không xáo trộn)')
-            ve = pd.DataFrame({'Huấn luyện': np.nan, 'Tinh chỉnh': np.nan, 'Kiểm thử': np.nan}, index=df['time'])
-            n_tr, n_val = int(b1['bang_tap']['Số ngày'][0]), int(b1['bang_tap']['Số ngày'][1])
-            gia_tri = df[chon].to_numpy(float)
-            ve.iloc[:n_tr, 0] = gia_tri[:n_tr]
-            ve.iloc[n_tr:n_tr + n_val, 1] = gia_tri[n_tr:n_tr + n_val]
-            ve.iloc[n_tr + n_val:, 2] = gia_tri[n_tr + n_val:]
-            st.line_chart(ve)
-        with cot2:
-            st.write('Trung bình theo tháng trong năm')
-            theo_thang = df.groupby(df['time'].dt.month)[chon].mean().to_frame(ten_hien_thi(chon))
-            st.bar_chart(theo_thang)
-        ly_thuyet('Dữ liệu chuỗi thời gian phải chia theo thứ tự ngày để tập kiểm thử luôn nằm sau tập huấn luyện, '
-                  'giống tình huống dự đoán thật. Mô hình tối thiểu hoá rủi ro thực nghiệm với hàm mất mát bình phương.',
+        with muc_chi_tiet('thống kê mô tả từng đại lượng'):
+            st.dataframe(b1['thong_ke'])
+        with muc_chi_tiet('biểu đồ theo ngày và theo tháng'):
+            chon = st.selectbox('Đại lượng để vẽ', cac_cot, key='tt_ve_cot', format_func=ten_hien_thi)
+            cot1, cot2 = st.columns(2)
+            with cot1:
+                st.write('Chuỗi theo ngày, mỗi tập một màu')
+                ve = pd.DataFrame({'Huấn luyện': np.nan, 'Tinh chỉnh': np.nan, 'Kiểm thử': np.nan}, index=df['time'])
+                n_tr, n_val = int(b1['bang_tap']['Số ngày'][0]), int(b1['bang_tap']['Số ngày'][1])
+                gia_tri = df[chon].to_numpy(float)
+                ve.iloc[:n_tr, 0] = gia_tri[:n_tr]
+                ve.iloc[n_tr:n_tr + n_val, 1] = gia_tri[n_tr:n_tr + n_val]
+                ve.iloc[n_tr + n_val:, 2] = gia_tri[n_tr + n_val:]
+                st.line_chart(ve)
+            with cot2:
+                st.write('Trung bình theo tháng')
+                theo_thang = df.groupby(df['time'].dt.month)[chon].mean().to_frame(ten_hien_thi(chon))
+                st.bar_chart(theo_thang)
+        ly_thuyet('Chuỗi thời gian chia theo thứ tự ngày để tập kiểm thử luôn nằm sau tập huấn luyện. '
+                  'Mô hình tối thiểu hoá rủi ro thực nghiệm với hàm mất mát bình phương.',
                   r"R_{emp}(\theta)=\frac{1}{N}\sum_{n=1}^{N}\big(y_n-f(x_n,\theta)\big)^2")
-        hien_thi_ham_da_dung(ham.get('b1'), 'Nạp, làm sạch (lam_sach) và chia theo thời gian (chia_theo_thoi_gian) là code của dự án trong du_lieu_thoi_tiet.py, dùng pandas.')
+        hien_thi_ham_da_dung(ham.get('b1'))
 
     with cac_tab[1]:
-        st.subheader('Giai đoạn 2: Xử lí dữ liệu')
-        st.write('Ngày được đổi thành đặc trưng tuần hoàn để ngày 31/12 và 01/01 gần nhau: '
-                 'sin và cos của góc 2π(ngày trong năm)/365.25 với các bậc hoà ba k = 1, 2, 3...')
-        st.write('Các đặc trưng trong một năm (trục hoành là ngày thứ mấy trong năm, đã z-score)')
+        muc_ket_qua('đặc trưng của ngày và đại lượng cần dự đoán sau xử lí')
         st.line_chart(b2['dac_trung_nam'])
         st.dataframe(b2['bang_mu_sigma_x'])
-        giai_thich_dac_trung(kq)
-        st.write('Đại lượng cần dự đoán: lượng mưa được lấy log(1+x) vì rất lệch phải, sau đó z-score cho mọi cột')
-        dong_mt = chon_dong(b2['bang_muc_tieu'], 'tt_chon_muc_tieu', 'Bấm vào một đại lượng để xem cách chuẩn hoá.')
-        if dong_mt is not None:
-            giai_thich_muc_tieu(kq, dong_mt)
-        st.write('Độ lệch (skewness) của từng đại lượng trước và sau log')
-        st.dataframe(pd.DataFrame({'Trước log': b2['lech_truoc'], 'Sau log': b2['lech_sau']}, index=ten_cot))
-        ly_thuyet('μ và σ chỉ tính trên tập huấn luyện rồi áp dụng cho tập tinh chỉnh, kiểm thử và ngày người dùng nhập '
-                  '(tránh rò rỉ dữ liệu).', r"z=\frac{x-\mu}{\sigma}", r"y'=\ln(1+y)")
-        hien_thi_ham_da_dung(ham.get('b2'), 'Đặc trưng sin/cos là code của dự án; z-score gọi ThongKeMoTa.chuan_hoa_z_score (một lần cho đặc trưng, một lần cho đại lượng cần dự đoán).')
+        with muc_giai_thich('ngày được đổi thành đặc trưng sin/cos như thế nào'):
+            giai_thich_dac_trung(kq)
+        with muc_giai_thich('đại lượng cần dự đoán được chuẩn hoá như thế nào (bấm vào một dòng)'):
+            dong_mt = chon_dong(b2['bang_muc_tieu'], 'tt_chon_muc_tieu', 'Bấm vào một đại lượng.')
+            if dong_mt is not None:
+                giai_thich_muc_tieu(kq, dong_mt)
+        with muc_chi_tiet('độ lệch (skewness) trước và sau log'):
+            st.dataframe(pd.DataFrame({'Trước log': b2['lech_truoc'], 'Sau log': b2['lech_sau']}, index=ten_cot))
+        ly_thuyet('Ngày 31/12 và 01/01 gần nhau nên được đổi thành sin và cos. Lượng mưa lấy log(1+x) vì lệch phải. '
+                  'μ và σ chỉ tính trên tập huấn luyện.',
+                  r"z=\frac{x-\mu}{\sigma}", r"y'=\ln(1+y)")
+        hien_thi_ham_da_dung(ham.get('b2'))
 
     with cac_tab[2]:
-        st.subheader('Giai đoạn 3: Tinh chỉnh tốc độ học')
-        dong_lr = chon_dong(b3['bang'], 'tt_chon_lr', 'Bấm vào một tốc độ học để xem bước cập nhật trọng số đầu tiên với tốc độ đó.')
-        if dong_lr is not None:
-            lr_xem = float(b3['bang']['Tốc độ học'].iloc[dong_lr])
-            pl = kq['phat_lai']
-            st.markdown(f'**Các bước cập nhật trọng số đầu tiên với tốc độ học α = {lr_xem}**')
-            hien_thi_buoc_cap_nhat(pl, lambda: tao_mang_thoi_tiet(pl['so_dau_vao'], cau_hinh, len(cac_cot), lr_xem), 'tt_pl3')
+        muc_ket_qua(f"chọn tốc độ học {b3['lr_tot']} (loss kiểm định cuối nhỏ nhất)")
         st.line_chart(b3['duong_cong'])
-        st.success(f"Chọn tốc độ học {b3['lr_tot']} (loss kiểm định cuối nhỏ nhất)")
-        hien_thi_ham_da_dung(ham.get('b3'), 'Mỗi tốc độ học huấn luyện một mạng mới: chuẩn hoá z-score, SGDMomentum cập nhật trọng số, MSELoss là hàm mất mát, các hàm kích hoạt dùng ở lớp ẩn.')
+        with muc_giai_thich('bước cập nhật trọng số đầu tiên với một tốc độ học (bấm vào một dòng)'):
+            dong_lr = chon_dong(b3['bang'], 'tt_chon_lr', 'Bấm vào một tốc độ học.')
+            if dong_lr is not None:
+                lr_xem = float(b3['bang']['Tốc độ học'].iloc[dong_lr])
+                pl = kq['phat_lai']
+                hien_thi_buoc_cap_nhat(pl, lambda: tao_mang_thoi_tiet(pl['so_dau_vao'], cau_hinh, len(cac_cot), lr_xem), 'tt_pl3')
+        hien_thi_ham_da_dung(ham.get('b3'))
 
     with cac_tab[3]:
-        st.subheader('Giai đoạn 4: Huấn luyện')
-        st.write(f"Cấu trúc: {b4['cau_truc']} ({b4['so_tham_so']} tham số)")
-        st.write('Bảng theo từng epoch: loss, thời gian, chuẩn gradient và chuẩn trọng số của từng lớp')
-        dong_ep = chon_dong(b4['bang_epoch'], 'tt_chon_epoch', 'Bấm vào một epoch để xem chi tiết.')
-        if dong_ep is not None:
-            giai_thich_epoch(b4['bang_epoch'], dong_ep)
         be = b4['bang_epoch'].set_index('Epoch')
-        cot1, cot2, cot3 = st.columns(3)
-        with cot1:
-            st.write('Loss (MSE trên dữ liệu đã chuẩn hoá)')
-            st.line_chart(be[['Loss huấn luyện', 'Loss kiểm định']])
-        with cot2:
-            st.write('Chuẩn gradient của từng lớp')
-            st.line_chart(be[[c for c in be.columns if c.startswith('‖∇')]])
-        with cot3:
-            st.write('Chuẩn trọng số của từng lớp')
-            st.line_chart(be[[c for c in be.columns if c.startswith('‖W')]])
-        st.markdown('**Trọng số được cập nhật như thế nào**')
-        st.caption('Phát lại đúng các bước cập nhật đầu tiên của epoch 1 (cùng khởi tạo, cùng thứ tự mini-batch) '
-                   'để thấy từng con số tạo ra trọng số mới.')
+        muc_ket_qua(f"loss theo epoch (mạng {b4['cau_truc']}, {b4['so_tham_so']} tham số)")
+        st.line_chart(be[['Loss huấn luyện', 'Loss kiểm định']])
+        with muc_chi_tiet('bảng từng epoch (bấm vào một dòng để xem chi tiết epoch đó)'):
+            dong_ep = chon_dong(b4['bang_epoch'], 'tt_chon_epoch', 'Bấm vào một epoch.')
+            if dong_ep is not None:
+                giai_thich_epoch(b4['bang_epoch'], dong_ep)
+        with muc_chi_tiet('chuẩn gradient, chuẩn trọng số, gradient cuối'):
+            cot1, cot2 = st.columns(2)
+            with cot1:
+                st.write('Chuẩn gradient từng lớp')
+                st.line_chart(be[[c for c in be.columns if c.startswith('‖∇')]])
+            with cot2:
+                st.write('Chuẩn trọng số từng lớp')
+                st.line_chart(be[[c for c in be.columns if c.startswith('‖W')]])
+            st.write('Gradient của mini-batch đầu tiên sau khi huấn luyện xong')
+            st.dataframe(b4['grad_cuoi'])
         pl = kq['phat_lai']
-        hien_thi_buoc_cap_nhat(pl, lambda: tao_mang_thoi_tiet(pl['so_dau_vao'], cau_hinh, len(cac_cot), b3['lr_tot']), 'tt_pl4')
-        st.write('Gradient của mini-batch đầu tiên sau khi huấn luyện xong')
-        st.dataframe(b4['grad_cuoi'])
+        with muc_giai_thich('trọng số được cập nhật như thế nào'):
+            hien_thi_buoc_cap_nhat(pl, lambda: tao_mang_thoi_tiet(pl['so_dau_vao'], cau_hinh, len(cac_cot), b3['lr_tot']), 'tt_pl4')
         ly_thuyet('Gradient tính bằng lan truyền ngược, trọng số cập nhật bằng SGD có quán tính.',
                   r"\theta_{t+1}=\theta_t+v_{t+1},\quad v_{t+1}=\beta v_t-\eta\nabla_\theta L")
-        hien_thi_ham_da_dung(ham.get('b4'), 'Chuẩn gradient và chuẩn trọng số tính bằng np.linalg.norm của NumPy, không dùng chuan_l2 của thư viện.')
+        hien_thi_ham_da_dung(ham.get('b4'))
 
     with cac_tab[4]:
-        st.subheader('Giai đoạn 5: Đánh giá trên tập kiểm thử')
-        st.write('Chỉ số của mạng nơ-ron (đơn vị gốc của từng đại lượng)')
-        dong_cs = chon_dong(b5['chi_tiet'], 'tt_chon_chi_so', 'Bấm vào một đại lượng để xem cách tính MAE, RMSE, R².')
-        if dong_cs is not None:
-            giai_thich_chi_so(kq, dong_cs)
-        st.write('RMSE của các mô hình (càng thấp càng tốt)')
-        st.dataframe(b5['rmse_bang'])
+        muc_ket_qua('chỉ số trên tập kiểm thử (đơn vị gốc)')
+        st.dataframe(b5['chi_tiet'])
         st.write('RMSE chia cho RMSE của mô hình "trung bình" (dưới 1 là tốt hơn việc luôn đoán trung bình)')
         st.bar_chart(b5['rmse_chuan_hoa'])
-        chon5 = st.selectbox('Đại lượng để xem chi tiết', cac_cot, key='tt_ve_cot5', format_func=ten_hien_thi)
-        j = cac_cot.index(chon5)
-        cot1, cot2 = st.columns(2)
-        with cot1:
-            st.write('Thực tế và dự đoán trên tập kiểm thử')
-            st.line_chart(pd.DataFrame({'Thực tế': b5['Y_test'][:, j], 'Mạng nơ-ron': b5['du_doan']['mlp'][:, j],
-                                        'Khí hậu': b5['du_doan']['khi_hau'][:, j]}, index=b5['ngay_test']))
-        with cot2:
-            st.write('Phân bố sai số (thực tế - dự đoán) của mạng nơ-ron')
-            sai = b5['Y_test'][:, j] - b5['du_doan']['mlp'][:, j]
-            dem, bien = np.histogram(sai, bins=20)
-            st.bar_chart(pd.DataFrame({'Số ngày': dem}, index=[f'{(bien[i] + bien[i + 1]) / 2:.1f}' for i in range(20)]))
-        st.write('10 ngày kiểm thử dự đoán sai nhiều nhất')
-        dong_te = chon_dong(b5['te_nhat'], 'tt_chon_te', 'Bấm vào một ngày để xem mạng tính ra dự đoán như thế nào.')
-        if dong_te is not None:
-            giai_thich_ngay_te_nhat(kq, dong_te)
-        st.write('Sai số tuyệt đối trung bình theo tháng')
-        st.bar_chart(b5['sai_so_theo_thang'][[ten_hien_thi(chon5)]])
-        st.info('Mô hình chỉ biết ngày, nên chỉ học được thời tiết điển hình của mùa. Nhiệt độ có chu kỳ năm rõ nên '
-                'dự đoán khá tốt, còn lượng mưa và gió phụ thuộc diễn biến từng ngày nên R² gần 0 là bình thường.')
+        with muc_giai_thich('cách tính MAE, RMSE, R² của một đại lượng'):
+            dong_cs = chon_dong(b5['chi_tiet'], 'tt_chon_chi_so', 'Bấm vào một đại lượng.')
+            if dong_cs is not None:
+                giai_thich_chi_so(kq, dong_cs)
+        with muc_chi_tiet('RMSE của các mô hình'):
+            st.dataframe(b5['rmse_bang'])
+        with muc_chi_tiet('thực tế và dự đoán, phân bố sai số, sai số theo tháng'):
+            chon5 = st.selectbox('Đại lượng', cac_cot, key='tt_ve_cot5', format_func=ten_hien_thi)
+            j = cac_cot.index(chon5)
+            cot1, cot2 = st.columns(2)
+            with cot1:
+                st.write('Thực tế và dự đoán')
+                st.line_chart(pd.DataFrame({'Thực tế': b5['Y_test'][:, j], 'Mạng nơ-ron': b5['du_doan']['mlp'][:, j],
+                                            'Khí hậu': b5['du_doan']['khi_hau'][:, j]}, index=b5['ngay_test']))
+            with cot2:
+                st.write('Phân bố sai số (thực tế - dự đoán)')
+                sai = b5['Y_test'][:, j] - b5['du_doan']['mlp'][:, j]
+                dem, bien = np.histogram(sai, bins=20)
+                st.bar_chart(pd.DataFrame({'Số ngày': dem}, index=[f'{(bien[i] + bien[i + 1]) / 2:.1f}' for i in range(20)]))
+            st.write('Sai số tuyệt đối trung bình theo tháng')
+            st.bar_chart(b5['sai_so_theo_thang'][[ten_hien_thi(chon5)]])
+        with muc_chi_tiet('10 ngày dự đoán sai nhiều nhất (bấm vào một dòng để xem mạng tính thế nào)'):
+            dong_te = chon_dong(b5['te_nhat'], 'tt_chon_te', 'Bấm vào một ngày.')
+            if dong_te is not None:
+                giai_thich_ngay_te_nhat(kq, dong_te)
+        st.info('Mô hình chỉ biết ngày nên chỉ học được thời tiết điển hình của mùa: nhiệt độ dự đoán khá tốt, '
+                'lượng mưa và gió có R² gần 0 là bình thường.')
         ly_thuyet('MAE, RMSE và R² đo sai số trên tập kiểm thử.',
                   r"RMSE=\sqrt{\frac{1}{N}\sum_n(y_n-\hat y_n)^2},\quad R^2=1-\frac{\sum_n(y_n-\hat y_n)^2}{\sum_n(y_n-\bar y)^2}")
-        hien_thi_ham_da_dung(ham.get('b5'), 'Mô hình hồi quy MLE/MAP gọi UocLuongThamSoAI, và hai hàm này gọi tiếp DaiSoTuyenTinh (chuyển vị, nghịch đảo bằng khử Gauss). Mô hình khí hậu và các chỉ số MAE, RMSE, R² là code của dự án.')
+        hien_thi_ham_da_dung(ham.get('b5'))
 
     with cac_tab[5]:
-        st.subheader('Giai đoạn 6: Triển khai')
+        muc_ket_qua('lưu và tải lại mô hình')
         if b6['da_luu']:
-            st.success(f"Đã lưu mô hình vào {b6['duong_dan']}")
-            st.write(f"Nạp lại file và dự đoán 200 ngày kiểm thử: sai lệch lớn nhất so với mô hình trong bộ nhớ = "
-                     f"{b6['sai_lech_lon_nhat']:.2e}")
+            st.success(f"Đã lưu vào {b6['duong_dan']}. Nạp lại và dự đoán 200 ngày kiểm thử: "
+                       f"sai lệch lớn nhất so với mô hình trong bộ nhớ = {b6['sai_lech_lon_nhat']:.2e}")
         else:
-            st.warning('Chưa lưu mô hình (bạn đã bỏ chọn ô lưu). Tab dự đoán vẫn dùng được mô hình vừa huấn luyện.')
-        hien_thi_ham_da_dung(ham.get('b6'), 'Bước kiểm tra nạp lại dự đoán 200 ngày nên lan truyền xuôi gọi lại các hàm kích hoạt.')
+            st.warning('Chưa lưu mô hình (đã bỏ chọn ô lưu).')
+        hien_thi_ham_da_dung(ham.get('b6'))
 
     hien_thi_tong_hop(ham, TEN_GIAI_DOAN)
 
@@ -532,10 +523,10 @@ def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
         ham = td.ket_thuc()
     finally:
         td.dung()
-    st.write('Bước 1: ngày → đặc trưng tuần hoàn → chuẩn hoá z-score')
+    st.markdown('**Bước 1.** Ngày → đặc trưng tuần hoàn → z-score')
     st.dataframe(pd.DataFrame({'Đặc trưng': ct['ten_dac_trung'], 'Giá trị gốc': ct['dac_trung'][0],
                                'Sau z-score': ct['dac_trung_chuan'][0]}))
-    st.write('Bước 2: qua từng lớp của mạng nơ-ron')
+    st.markdown('**Bước 2.** Qua từng lớp của mạng nơ-ron')
     hang = []
     for i, (z, a) in enumerate(ct['cac_lop'], start=1):
         hang.append({'Lớp': i, 'Số nơ-ron': z.shape[1], 'z nhỏ nhất': float(z.min()), 'z lớn nhất': float(z.max()),
@@ -545,10 +536,10 @@ def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
                                   list(range(len(mo_hinh.mang.cac_lop))), key=f'{khoa}_lop',
                                   format_func=lambda i: f'Lớp {i + 1}'))
     hien_thi_no_ron(mo_hinh.mang.cac_lop[chi_so_lop], f'{khoa}_no_ron_{chi_so_lop}', f'lớp {chi_so_lop + 1}')
-    st.write('Bước 3: đầu ra chuẩn hoá → đổi về đơn vị gốc (đảo z-score, rồi đảo log với lượng mưa)')
+    st.markdown('**Bước 3.** Đầu ra chuẩn hoá → đổi về đơn vị gốc')
     st.dataframe(pd.DataFrame({'Đại lượng': [ten_hien_thi(c) for c in mo_hinh.cac_cot],
                                'Đầu ra chuẩn hoá': ct['dau_ra_chuan'][0], 'Giá trị cuối': ct['dau_ra'][0]}))
-    hien_thi_ham_da_dung(ham, tieu_de='Hàm tự viết đã dùng trong các bước trên')
+    hien_thi_ham_da_dung(ham, long_nhau=True)
 
 
 def hien_thi_du_doan_thoi_tiet():
@@ -557,8 +548,7 @@ def hien_thi_du_doan_thoi_tiet():
     if mo_hinh is None:
         st.info('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình.')
         return
-    st.caption(f'Đang dùng {nguon}. Dữ liệu huấn luyện: {df.time.min().date()} đến {df.time.max().date()}.')
-    
+
     kq_tt = st.session_state.get(KHOA)
     if kq_tt is not None:
         nguon_du_lieu = kq_tt['noi_dung']
@@ -576,7 +566,6 @@ def hien_thi_du_doan_thoi_tiet():
                 'Momentum': getattr(bo_toi_uu, 'lucquantinh', '—'),
                 'Nguồn dữ liệu': nguon_du_lieu}
     hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.mang.cac_lop, thong_so, DUONG_DAN_LUU)
-    st.caption('Các đại lượng dự đoán: ' + ', '.join(ten_hien_thi(c) for c in mo_hinh.cac_cot))
     
     st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '
                'không phải dự báo cho một ngày cụ thể. Lượng mưa và gió đặc biệt không chắc chắn.')
@@ -607,7 +596,7 @@ def hien_thi_du_doan_thoi_tiet():
     Y_kh = khi_hau.du_doan(cac_ngay)
 
     if so_ngay == 1:
-        st.subheader(f'Dự đoán cho ngày {cac_ngay[0].date()}')
+        muc_ket_qua(f'dự đoán cho ngày {cac_ngay[0].date()}')
         cot = st.columns(len(cac_cot))
         for j, c in enumerate(cot):
             c.metric(ten_cot[j], f'{Y[0, j]:.1f}', f'khí hậu: {Y_kh[0, j]:.1f}', delta_color='off')
@@ -621,10 +610,8 @@ def hien_thi_du_doan_thoi_tiet():
         bang[ten] = Y[:, j].round(1)
         bang[f'{ten} (khoảng 95%)'] = [f'{a:.1f} đến {b:.1f}' for a, b in zip(thap[:, j], cao[:, j])]
     st.dataframe(bang)
-    st.caption('Khoảng 95% = dự đoán ± 1,96 × độ lệch chuẩn sai số trên tập tinh chỉnh (gần đúng, xem như sai số chuẩn).')
-    hien_thi_ham_da_dung(ham_du_doan, 'Đặc trưng ngày và chuẩn hoá bằng μ, σ đã học (không gọi lại hàm z-score); '
-                                      'mạng nơ-ron gọi hàm kích hoạt ở các lớp ẩn. Mô hình khí hậu dùng pandas.',
-                         tieu_de='Hàm tự viết đã dùng để tính dự đoán')
+    st.caption('Khoảng 95% = dự đoán ± 1,96 × sai số chuẩn trên tập tinh chỉnh.')
+    hien_thi_ham_da_dung(ham_du_doan)
 
     if so_ngay > 1:
         chon = st.selectbox('Đại lượng để vẽ', cac_cot, key='dd_ve_cot', format_func=ten_hien_thi)
@@ -635,7 +622,7 @@ def hien_thi_du_doan_thoi_tiet():
     # so sánh với số liệu thật nếu ngày nằm trong dữ liệu
     co_that = df[df['time'].isin(cac_ngay)]
     if len(co_that):
-        st.write('Ngày này có trong dữ liệu quá khứ, so sánh với số liệu thật')
+        st.markdown('**So sánh với số liệu thật** (ngày này có trong dữ liệu)')
         so_sanh = co_that.set_index('time')[cac_cot].copy()
         so_sanh.columns = ten_cot
         du_doan_lai = pd.DataFrame(mo_hinh.du_doan(co_that['time']), index=co_that['time'].to_numpy(),
@@ -646,10 +633,10 @@ def hien_thi_du_doan_thoi_tiet():
     ngay0 = cac_ngay[0]
     cung_ngay = df[(df['time'].dt.month == ngay0.month) & (df['time'].dt.day == ngay0.day)]
     if len(cung_ngay):
-        st.write(f'Cùng ngày {ngay0.day:02d}/{ngay0.month:02d} của các năm trong dữ liệu')
+        st.markdown(f'**Cùng ngày {ngay0.day:02d}/{ngay0.month:02d} của các năm trước**')
         bang_nam = cung_ngay.set_index(cung_ngay['time'].dt.year)[cac_cot].copy()
         bang_nam.columns = ten_cot
         st.dataframe(bang_nam)
 
-    with st.expander('Chi tiết từng bước tính cho ngày đầu tiên'):
+    with muc_giai_thich('mạng tính ra dự đoán của ngày đầu tiên như thế nào'):
         hien_thi_chi_tiet(mo_hinh, cac_ngay[0])
