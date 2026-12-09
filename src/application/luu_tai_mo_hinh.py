@@ -7,7 +7,7 @@ import pickle
 import streamlit as st
 import streamlit.components.v1 as components
 
-_CHO_PHEP = {
+FILE_CHO_PHEP = {
     ('builtins', 'set'), ('builtins', 'frozenset'), ('builtins', 'dict'), ('builtins', 'list'),
     ('builtins', 'tuple'), ('builtins', 'slice'), ('builtins', 'range'), ('builtins', 'complex'),
     ('builtins', 'bytearray'), ('collections', 'OrderedDict'), ('collections', 'defaultdict'),
@@ -19,10 +19,9 @@ _CHO_PHEP = {
 }
 
 
-class DocAnToan(pickle.Unpickler):
-    """Đọc file pkl an toàn"""
+class _DocAnToan(pickle.Unpickler):
     def find_class(self, module, name):
-        if (module, name) in _CHO_PHEP:
+        if (module, name) in FILE_CHO_PHEP:
             return super().find_class(module, name)
         if '.' not in name:
             doi_tuong = super().find_class(module, name) if module.startswith(('src.', 'pandas', 'numpy.random')) else None
@@ -46,20 +45,33 @@ def mo_goi_tin_cay(du_lieu):
 
 
 def mo_goi_tai_len(du_lieu):
-    return DocAnToan(io.BytesIO(du_lieu)).load()
+    return _DocAnToan(io.BytesIO(du_lieu)).load()
 
 
 def tu_dong_tai_ve(khoa, ma, du_lieu, ten_tep):
-    if st.session_state.get(khoa) == ma:
+
+    dem = st.session_state.get(khoa + '_dem', (None, 0))
+    lan = dem[1] if dem[0] == ma else 0
+    if lan >= 3:
         return
-    st.session_state[khoa] = ma
+    st.session_state[khoa + '_dem'] = (ma, lan + 1)
     b64 = base64.b64encode(du_lieu).decode('ascii')
     components.html(f'''<script>
-    const bin = atob("{b64}");
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([arr], {{type: 'application/octet-stream'}}));
-    const a = document.createElement('a');
-    a.href = url; a.download = {json.dumps(ten_tep)};
-    document.body.appendChild(a); a.click(); a.remove();
+    const cha = window.parent;
+    const khoa = {json.dumps(khoa)};
+    const ma = {json.dumps(str(ma))};
+    if (cha[khoa] !== ma) {{
+        cha[khoa] = ma;
+        const bin = atob("{b64}");
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const url = cha.URL.createObjectURL(new cha.Blob([arr], {{type: 'application/octet-stream'}}));
+        const a = cha.document.createElement('a');
+        a.href = url;
+        a.download = {json.dumps(ten_tep)};
+        a.style.display = 'none';
+        cha.document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {{ a.remove(); cha.URL.revokeObjectURL(url); }}, 3000);
+    }}
     </script>''', height=0)
