@@ -28,6 +28,11 @@ from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, h
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
 
+#fix lỗi không tìm thấy /src khi chạy trực tiếp app.py
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 TRANG = {}
 
 BANG_TONG_HOP = [] #tổng hợp đo thời gian khi chạy tab kiểm tra thư viện
