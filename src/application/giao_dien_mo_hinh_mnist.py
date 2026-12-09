@@ -1,5 +1,4 @@
 import os
-import pickle
 import time
 
 import numpy as np
@@ -8,6 +7,7 @@ import streamlit as st
 
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_nhieu_chon, o_so, o_tich, the_kpi
 from src.application.giai_thich import SO_BUOC_PHAT_LAI, bang_softmax, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh, muc_chi_tiet, muc_giai_thich, muc_ket_qua
+from src.application.luu_tai_mo_hinh import dong_goi, mo_goi_tai_len, mo_goi_tin_cay, tu_dong_tai_ve
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.chi_so import ma_tran_nham_lan, precision_recall_f1
 from src.core.du_lieu_mnist import ChuanHoa, chia_tap, one_hot, tai_digits, tai_mnist
@@ -173,7 +173,7 @@ def doc_cau_hinh():
     epoch = o_so('Số epoch', 'hl_epoch', 20, min_value=1, max_value=200, step=1)
     batch = o_chon('Kích thước mini-batch', [16, 32, 64, 128, 256], 'hl_batch', 64)
     momentum = o_so('Lực quán tính (momentum)', 'hl_momentum', 0.9, min_value=0.0, max_value=0.99, step=0.05)
-    luu = o_tich('Lưu mô hình vào file sau khi huấn luyện', 'hl_luu', True)
+    luu = o_tich('Tự tải mô hình về máy sau khi huấn luyện', 'hl_luu', True)
 
     try:
         ds_lop_an = [int(s) for s in lop_an.split(',') if s.strip()]
@@ -359,16 +359,11 @@ def chay_cac_giai_doan(cau_hinh, td, viec):
     kq['mau_kiem_thu'] = (X_test[:200].copy(), y_test[:200].copy())
     b6 = {'da_luu': False}
     if cau_hinh['luu']:
-        thu_muc = os.path.dirname(DUONG_DAN_LUU)
-        if thu_muc:
-            os.makedirs(thu_muc, exist_ok=True)
-        with open(DUONG_DAN_LUU, 'wb') as f:
-            pickle.dump((bo, mo_hinh), f)
-        with open(DUONG_DAN_LUU, 'rb') as f:
-            bo_tai, mo_hinh_tai = pickle.load(f)
+        tep_bytes = dong_goi((bo, mo_hinh))
+        bo_tai, mo_hinh_tai = mo_goi_tin_cay(tep_bytes)
         y_dd_tai = mo_hinh_tai.du_doan(bo_tai.transform(X_test[:200]))
-        b6 = {'da_luu': True, 'duong_dan': DUONG_DAN_LUU,
-              'kich_thuoc_kb': os.path.getsize(DUONG_DAN_LUU) / 1024,
+        b6 = {'da_luu': True, 'tep': tep_bytes, 'ma': time.time(),
+              'kich_thuoc_kb': len(tep_bytes) / 1024,
               'ti_le_khop': float(np.mean(y_dd_tai == y_dd[:200]))}
     xac_suat_5 = xac_suat[:5]
     b6['mau'] = [(anh_hien_thi(X_test[i], canh),
@@ -506,10 +501,11 @@ def hien_thi_ket_qua(kq):
     with cac_tab[5]:
         muc_ket_qua('lưu và tải lại mô hình')
         if b6['da_luu']:
-            st.success(f"Đã lưu vào {b6['duong_dan']} ({b6['kich_thuoc_kb']:.1f} KB). "
+            st.success(f"Đã tạo file mô hình ({b6['kich_thuoc_kb']:.1f} KB) và tự tải về máy. "
                        f"Tải lại và dự đoán 200 ảnh kiểm thử khớp {b6['ti_le_khop']:.0%} với mô hình trong bộ nhớ.")
+            st.download_button('Tải lại file mô hình', b6['tep'], 'mo_hinh_mnist.pkl', key='hl_tai_mo_hinh')
         else:
-            st.info('Chưa lưu mô hình ra file (đang bỏ chọn ô lưu).')
+            st.info('Chưa tạo file mô hình (đang bỏ chọn ô tải về).')
         with muc_chi_tiet('dự đoán thử 5 ảnh đầu tiên của tập kiểm thử'):
             hien_thi_luoi(b6['mau'], so_cot=5)
         hien_thi_ham_da_dung(ham.get('b6'))
@@ -533,6 +529,8 @@ def hien_thi_huan_luyen_mnist():
         st.info('Tùy chỉnh cấu hình siêu tham số ở thanh bên và huấn luyện')
         return
     b5 = kq['b5']
+    if kq['b6']['da_luu']:
+        tu_dong_tai_ve('da_tai_mnist', kq['b6']['ma'], kq['b6']['tep'], 'mo_hinh_mnist.pkl')
     st.markdown(the_kpi([('Độ chính xác kiểm thử', f"{100 * b5['acc']:.2f}%", ''),
                          ('Loss kiểm thử', f"{b5['loss']:.4f}", 'cross-entropy'),
                          ('F1 trung bình', f"{b5['macro'][2]:.4f}", ''),
@@ -543,17 +541,23 @@ def hien_thi_huan_luyen_mnist():
 
 # ----------------------------------------------------------------------------- tab dự đoán ảnh (mục B)
 def lay_mo_hinh():
+    tep = st.session_state.get('dd_mo_hinh_tai_len')
+    if tep is not None:
+        try:
+            bo, mo_hinh = mo_goi_tai_len(tep.getvalue())
+            return bo, mo_hinh, f'mô hình bạn tải lên ({tep.name})'
+        except Exception as loi:
+            st.error(f'File {tep.name} không phải mô hình hợp lệ của dự án ({loi}).')
     kq = st.session_state.get('kq_huan_luyen')
     if kq is not None:
         return kq['bo_chuan_hoa'], kq['mo_hinh'], 'mô hình vừa huấn luyện ở tab Huấn luyện (mục B)'
     if os.path.exists(DUONG_DAN_LUU):
         try:
             with open(DUONG_DAN_LUU, 'rb') as f:
-                bo, mo_hinh = pickle.load(f)
-            return bo, mo_hinh, f'mô hình đã lưu trong {DUONG_DAN_LUU}'
+                bo, mo_hinh = mo_goi_tin_cay(f.read())
+            return bo, mo_hinh, f'mô hình mặc định ({DUONG_DAN_LUU})'
         except Exception as loi:
-            st.error(f'Không đọc được {DUONG_DAN_LUU} ({loi}). File có thể được lưu bằng cấu trúc thư mục cũ, '
-                     f'hãy huấn luyện lại ở tab Huấn luyện (mục B).')
+            st.error(f'Không đọc được {DUONG_DAN_LUU} ({loi}). Hãy huấn luyện lại hoặc tải file mô hình lên.')
     return None, None, None
 
 
@@ -690,9 +694,11 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
 
 def hien_thi_du_doan_mnist():
     st.header('Dự đoán chữ số viết tay từ ảnh')
+    with st.expander('Dùng file mô hình khác (tùy chọn)'):
+        st.file_uploader('File .pkl tải về sau khi huấn luyện', type=['pkl'], key='dd_mo_hinh_tai_len')
     bo, mo_hinh, nguon = lay_mo_hinh()
     if mo_hinh is None:
-        st.warning('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình')
+        st.warning('Chưa có mô hình. Hãy huấn luyện trước hoặc tải file mô hình lên.')
         return
     so_dac_trung = bo.mu.shape[0]
     canh = int(round(np.sqrt(so_dac_trung)))
@@ -710,7 +716,7 @@ def hien_thi_du_doan_mnist():
     if kq_hl is not None:
         thong_so['Độ chính xác kiểm thử'] = f"{100 * kq_hl['b5']['acc']:.2f}%"
         thong_so['Bộ dữ liệu'] = kq_hl['cau_hinh']['du_lieu']
-    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.cac_lop, thong_so, DUONG_DAN_LUU)
+    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.cac_lop, thong_so, DUONG_DAN_LUU if nguon.startswith('mô hình mặc định') else None)
 
     cot1, cot2 = st.columns(2)
     with cot1:

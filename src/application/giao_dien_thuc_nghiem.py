@@ -1,7 +1,5 @@
 import datetime
 
-import numpy as np
-import pandas as pd
 import streamlit as st
 
 from src.application.giai_thich import muc_chi_tiet, muc_giai_thich, muc_ket_qua
