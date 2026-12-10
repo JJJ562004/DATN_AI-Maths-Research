@@ -1,5 +1,6 @@
 import datetime
 import pickle
+import time
 
 import numpy as np
 import pandas as pd
@@ -8,6 +9,7 @@ import streamlit as st
 from src.application.giao_dien_chung import ViecNen, bat_dau_viec, hero, hien_thi_tien_trinh, nhom_thong_so,nut_dieu_khien, o_chon, o_chu, o_ngay, o_nhieu_chon, o_so, o_tich
 from src.application.giao_dien_mo_hinh_mnist import ly_thuyet, thong_ke
 from src.application.giai_thich import SO_BUOC_PHAT_LAI, chon_dong, giai_thich_epoch, hien_thi_buoc_cap_nhat, hien_thi_no_ron, hien_thi_thong_tin_mo_hinh, muc_chi_tiet, muc_giai_thich, muc_ket_qua
+from src.application.luu_tai_mo_hinh import dong_goi, mo_goi_tai_len, mo_goi_tin_cay, tu_dong_tai_ve
 from src.application.theo_doi_ham import TheoDoiHam, hien_thi_ham_da_dung, hien_thi_tong_hop
 from src.core.du_lieu_thoi_tiet import CAC_COT_MAC_DINH, THANH_PHO, chia_theo_thoi_gian, doc_csv, lam_sach,ten_hien_thi, tai_open_meteo, tao_du_lieu_mo_phong
 from src.core.mo_hinh_mnist import LopDense, MoHinhTuanTu
@@ -38,7 +40,7 @@ def luu_mo_hinh(mo_hinh, du_lieu, thong_tin, duong_dan=DUONG_DAN_LUU):
 
 def tai_mo_hinh(duong_dan=DUONG_DAN_LUU):
     with open(duong_dan, 'rb') as f:
-        return pickle.load(f)
+        return mo_goi_tin_cay(f.read())
     
 def doc_cau_hinh():
     hom_nay = datetime.date.today()
@@ -64,7 +66,7 @@ def doc_cau_hinh():
     epoch = o_so('Số epoch', 'tt_epoch', 100, min_value=1, max_value=500, step=10)
     batch = o_chon('Kích thước mini-batch', [16, 32, 64, 128], 'tt_batch', 32)
     momentum = o_so('Lực quán tính (momentum)', 'tt_momentum', 0.9, min_value=0.0, max_value=0.99, step=0.05)
-    luu = o_tich('Lưu mô hình vào file sau khi huấn luyện', 'tt_luu', True)
+    luu = o_tich('Tự tải mô hình về máy sau khi huấn luyện', 'tt_luu', True)
 
     try:
         ds_lop_an = [int(s) for s in lop_an.split(',') if s.strip()]
@@ -332,10 +334,10 @@ def chay_cac_giai_doan(cau_hinh, td, viec):
     if cau_hinh['luu']:
         thong_tin = {'nguon': noi_dung, 'tu_ngay': str(df.time.min().date()),
                      'den_ngay': str(df.time.max().date()), 'tocdohoc': lr_tot}
-        luu_mo_hinh(mo_hinh, df, thong_tin)
-        lai = tai_mo_hinh()['mo_hinh']
+        tep_bytes = dong_goi({'mo_hinh': mo_hinh, 'du_lieu': df, 'thong_tin': thong_tin})
+        lai = mo_goi_tin_cay(tep_bytes)['mo_hinh']
         ngay_thu = df_test['time'].iloc[:200]
-        b6 = {'da_luu': True, 'duong_dan': DUONG_DAN_LUU,
+        b6 = {'da_luu': True, 'tep': tep_bytes, 'ma': time.time(), 'kich_thuoc_kb': len(tep_bytes) / 1024,
               'sai_lech_lon_nhat': float(np.abs(lai.du_doan(ngay_thu) - mo_hinh.du_doan(ngay_thu)).max())}
     kq['b6'] = b6
     kq['ham']['b6'] = td.ket_thuc()
@@ -472,10 +474,11 @@ def hien_thi_ket_qua(kq):
     with cac_tab[5]:
         muc_ket_qua('lưu và tải lại mô hình')
         if b6['da_luu']:
-            st.success(f"Đã lưu vào {b6['duong_dan']}. Nạp lại và dự đoán 200 ngày kiểm thử: "
-                       f"sai lệch lớn nhất so với mô hình trong bộ nhớ = {b6['sai_lech_lon_nhat']:.2e}")
+            st.success(f"Đã tạo file mô hình ({b6['kich_thuoc_kb']:.1f} KB) và tự tải về máy. Nạp lại và dự đoán "
+                       f"200 ngày kiểm thử: sai lệch lớn nhất so với mô hình trong bộ nhớ = {b6['sai_lech_lon_nhat']:.2e}")
+            st.download_button('Tải lại file mô hình', b6['tep'], 'mo_hinh_thoi_tiet.pkl', key='tt_tai_mo_hinh')
         else:
-            st.warning('Chưa lưu mô hình (đã bỏ chọn ô lưu).')
+            st.warning('Chưa tạo file mô hình (đã bỏ chọn ô tải về).')
         hien_thi_ham_da_dung(ham.get('b6'))
 
     hien_thi_tong_hop(ham, TEN_GIAI_DOAN)
@@ -496,23 +499,36 @@ def hien_thi_huan_luyen_thoi_tiet():
     if kq is None:
         st.info('Tùy chỉnh cấu hình siêu tham số ở thanh bên và huấn luyện.')
         return
+    if kq['b6']['da_luu']:
+        tu_dong_tai_ve('da_tai_thoi_tiet', kq['b6']['ma'], kq['b6']['tep'], 'mo_hinh_thoi_tiet.pkl')
     hien_thi_ket_qua(kq)
 
 
 # ----------------------------------------------------------------------------- tab dự đoán (mục C)
 def lay_mo_hinh():
+    # trả về (mô hình, dữ liệu, dữ liệu huấn luyện, nguồn mô hình, nguồn dữ liệu)
+    tep = st.session_state.get('dd_tt_mo_hinh_tai_len')
+    if tep is not None:
+        try:
+            goi = mo_goi_tai_len(tep.getvalue())
+            df = goi['du_lieu']
+            return (goi['mo_hinh'], df, chia_theo_thoi_gian(df)[0], f'mô hình bạn tải lên ({tep.name})',
+                    goi.get('thong_tin', {}).get('nguon', '—'))
+        except Exception as loi:
+            st.error(f'File {tep.name} không phải mô hình hợp lệ của dự án ({loi}).')
     kq = st.session_state.get(KHOA)
     if kq is not None:
-        return kq['mo_hinh'], kq['df'], kq['df_tr'], 'mô hình vừa huấn luyện ở tab Huấn luyện (mục C)'
+        return kq['mo_hinh'], kq['df'], kq['df_tr'], 'mô hình vừa huấn luyện ở trang Huấn luyện', kq['noi_dung']
     try:
         goi = tai_mo_hinh()
     except FileNotFoundError:
-        return None, None, None, None
+        return None, None, None, None, None
     except Exception as loi:
-        st.error(f'Không đọc được {DUONG_DAN_LUU} ({loi}). Hãy huấn luyện lại ở tab Huấn luyện (mục C).')
-        return None, None, None, None
+        st.error(f'Không đọc được {DUONG_DAN_LUU} ({loi}). Hãy huấn luyện lại hoặc tải file mô hình lên.')
+        return None, None, None, None, None
     df = goi['du_lieu']
-    return goi['mo_hinh'], df, chia_theo_thoi_gian(df)[0], f'mô hình đã lưu trong {DUONG_DAN_LUU}'
+    return (goi['mo_hinh'], df, chia_theo_thoi_gian(df)[0], f'mô hình mặc định ({DUONG_DAN_LUU})',
+            goi.get('thong_tin', {}).get('nguon', '—'))
 
 
 def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
@@ -544,19 +560,12 @@ def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
 
 def hien_thi_du_doan_thoi_tiet():
     st.header('Dự đoán thời tiết theo ngày')
-    mo_hinh, df, df_tr, nguon = lay_mo_hinh()
+    with st.expander('Dùng file mô hình khác (tùy chọn)'):
+        st.file_uploader('File .pkl tải về sau khi huấn luyện', type=['pkl'], key='dd_tt_mo_hinh_tai_len')
+    mo_hinh, df, df_tr, nguon, nguon_du_lieu = lay_mo_hinh()
     if mo_hinh is None:
-        st.info('Chưa có mô hình. Hãy huấn luyện trước để tạo và lưu mô hình.')
+        st.info('Chưa có mô hình. Hãy huấn luyện trước hoặc tải file mô hình lên.')
         return
-
-    kq_tt = st.session_state.get(KHOA)
-    if kq_tt is not None:
-        nguon_du_lieu = kq_tt['noi_dung']
-    else:
-        try:
-            nguon_du_lieu = tai_mo_hinh()['thong_tin']['nguon']
-        except Exception:
-            nguon_du_lieu = '—'
     nguon_du_lieu = nguon_du_lieu.split(' (đã lưu tại')[0]
     bo_toi_uu = getattr(mo_hinh.mang, 'bo_toi_uu', None)
     thong_so = {'Số đại lượng đầu ra': len(mo_hinh.cac_cot),
@@ -565,7 +574,7 @@ def hien_thi_du_doan_thoi_tiet():
                 'Tốc độ học': getattr(bo_toi_uu, 'tocdohoc', '—'),
                 'Momentum': getattr(bo_toi_uu, 'lucquantinh', '—'),
                 'Nguồn dữ liệu': nguon_du_lieu}
-    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.mang.cac_lop, thong_so, DUONG_DAN_LUU)
+    hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.mang.cac_lop, thong_so, DUONG_DAN_LUU if nguon.startswith('mô hình mặc định') else None)
     
     st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '
                'không phải dự báo cho một ngày cụ thể. Lượng mưa và gió đặc biệt không chắc chắn.')

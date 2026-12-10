@@ -182,9 +182,7 @@ def hien_thi_thong_tin_mo_hinh(nguon, cac_lop, thong_so, duong_dan=None):
         st.write(f'Nguồn: {nguon}')
         if duong_dan and os.path.exists(duong_dan):
             luc_luu = datetime.datetime.fromtimestamp(os.path.getmtime(duong_dan)).strftime('%d/%m/%Y %H:%M:%S')
-            st.write(f'File lưu trên đĩa: {duong_dan} ({os.path.getsize(duong_dan) / 1024:.1f} KB), lưu lúc {luc_luu}')
-        else:
-            st.write('Chưa có file lưu trên đĩa, mô hình chỉ đang nằm trong bộ nhớ của phiên này.')
+            st.write(f'File mô hình: {duong_dan} ({os.path.getsize(duong_dan) / 1024:.1f} KB), cập nhật lúc {luc_luu}')
 
         def the_so(ten, gia_tri):
             dai = len(str(gia_tri)) > 12

@@ -1,3 +1,8 @@
+#fix lỗi không tìm thấy /src khi chạy trực tiếp app.py cho task host/deploy
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 import gc
 import time
 
@@ -5,10 +10,8 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import torch
-
 from scipy.special import softmax as scipy_softmax
 from scipy.stats import norm as scipy_norm, multivariate_normal as scipy_mvn
-
 from sklearn.naive_bayes import GaussianNB
 from sklearn.datasets import make_classification
 from sklearn.model_selection import train_test_split, KFold
@@ -22,7 +25,6 @@ import src.script_from_scratch.calculus_modules.optimizers as my_opt
 import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
 import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
-
 from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
 from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, hero, hien_thi_viec_nen_sidebar,the_dieu_huong, thu_ket_qua_viec_nen, viet_hoa_bang
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
