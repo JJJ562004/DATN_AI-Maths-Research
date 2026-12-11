@@ -705,8 +705,7 @@ def hien_thi_du_doan_mnist():
     if canh * canh != so_dac_trung:
         st.error('Mô hình này không nhận ảnh vuông nên trang này chưa hỗ trợ.')
         return
-    st.success(f'Đang dùng {nguon}. Mô hình nhận ảnh {canh}x{canh} điểm ảnh, '
-               f'chữ trắng trên nền đen (ảnh chữ đen nền trắng sẽ được tự đảo màu).')
+    st.success(f'Đang dùng {nguon}. Mô hình nhận ảnh {canh}x{canh} điểm ảnh.')
 
     kq_hl = st.session_state.get('kq_huan_luyen')
     bo_toi_uu = getattr(mo_hinh, 'bo_toi_uu', None)
@@ -744,7 +743,7 @@ def hien_thi_du_doan_mnist():
                               'nhan': int(y_mau[vi_tri])})
 
     if not danh_sach:
-        st.info('Hãy tải ảnh lên để xem mô hình dự đoán và từng giai đoạn tính toán.')
+        st.info('Tải ảnh lên để xem mô hình dự đoán và từng giai đoạn tính toán.')
         return
 
     st.subheader('Kết quả dự đoán')

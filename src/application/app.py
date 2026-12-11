@@ -145,7 +145,6 @@ def so_sanh(ten, ham_tu_viet, ham_chuan, so_khop=None, so_lan=100,
         m3.metric("Tự viết so với chuẩn", f"{ty_le:.2f}x", "chậm hơn", delta_color="inverse")
     else:
         m3.metric("Tự viết so với chuẩn", f"{1 / ty_le:.2f}x", "nhanh hơn", delta_color="normal")
-    st.caption("Thời gian mỗi lần gọi, lấy đợt nhanh nhất (best-of) trong nhiều đợt đo, đã tắt GC khi đo.")
     st.divider()
 
     BANG_TONG_HOP.append({
@@ -572,7 +571,6 @@ def kiem_tra_cac_ham_tu_viet():
 
             st.subheader("Biểu đồ thời gian (µs, thang đo càng thấp càng nhanh)")
             st.bar_chart(df_loc.set_index("Hàm")[["Tự viết (µs)", "Chuẩn (µs)"]])
-            st.caption("Tỉ lệ > 1x nghĩa là hàm tự viết chậm hơn thư viện chuẩn; < 1x nghĩa là nhanh hơn.")
 
 
 

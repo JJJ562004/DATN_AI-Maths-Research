@@ -552,7 +552,7 @@ def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
                                   list(range(len(mo_hinh.mang.cac_lop))), key=f'{khoa}_lop',
                                   format_func=lambda i: f'Lớp {i + 1}'))
     hien_thi_no_ron(mo_hinh.mang.cac_lop[chi_so_lop], f'{khoa}_no_ron_{chi_so_lop}', f'lớp {chi_so_lop + 1}')
-    st.markdown('**Bước 3.** Đầu ra chuẩn hoá → đổi về đơn vị gốc')
+    st.markdown('**Bước 3.** Đầu ra chuẩn hoá đã đổi về đơn vị gốc')
     st.dataframe(pd.DataFrame({'Đại lượng': [ten_hien_thi(c) for c in mo_hinh.cac_cot],
                                'Đầu ra chuẩn hoá': ct['dau_ra_chuan'][0], 'Giá trị cuối': ct['dau_ra'][0]}))
     hien_thi_ham_da_dung(ham, long_nhau=True)
@@ -619,7 +619,6 @@ def hien_thi_du_doan_thoi_tiet():
         bang[ten] = Y[:, j].round(1)
         bang[f'{ten} (khoảng 95%)'] = [f'{a:.1f} đến {b:.1f}' for a, b in zip(thap[:, j], cao[:, j])]
     st.dataframe(bang)
-    st.caption('Khoảng 95% = dự đoán ± 1,96 × sai số chuẩn trên tập tinh chỉnh.')
     hien_thi_ham_da_dung(ham_du_doan)
 
     if so_ngay > 1:
