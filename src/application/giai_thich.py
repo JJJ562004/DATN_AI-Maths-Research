@@ -118,7 +118,7 @@ def hien_thi_buoc_cap_nhat(du_lieu, tao_mang, khoa):
                      '∇W': float(lop['dW'][i, j]), 'v trước': float(lop['v_truoc'][i, j]),
                      'v sau': float(lop['v_sau'][i, j]), 'W sau': float(lop['W_sau'][i, j]),
                      'ΔW': float(delta[i, j])})
-    st.write(f'Trọng số của lớp {chi_so_lop + 1} thay đổi nhiều nhất sau bước này (bấm vào một dòng để xem vì sao)')
+    st.write(f'Trọng số của lớp {chi_so_lop + 1} thay đổi nhiều nhất sau bước này')
     dong = chon_dong(pd.DataFrame(hang), khoa + '_bang')
     if dong is None:
         return

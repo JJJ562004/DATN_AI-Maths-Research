@@ -382,7 +382,7 @@ def hien_thi_ket_qua(kq):
     b1, b2, b3, b4, b5, b6 = kq['b1'], kq['b2'], kq['b3'], kq['b4'], kq['b5'], kq['b6']
     ham = kq.get('ham', {})
 
-    cac_tab = st.tabs(['1 · Dữ liệu', '2 · Xử lí', '3 · Tinh chỉnh', '4 · Huấn luyện', '5 · Đánh giá', '6 · Triển khai'])
+    cac_tab = st.tabs(['1 · Dữ liệu', '2 · Xử lí', '3 · Huấn luyện thử và tinh chỉnh', '4 · Huấn luyện bản cuối', '5 · Đánh giá', '6 · Triển khai'])
     with cac_tab[0]:
         muc_ket_qua('dữ liệu chia thành 3 tập')
         st.dataframe(b1['bang_tap'])

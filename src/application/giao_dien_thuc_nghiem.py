@@ -40,11 +40,13 @@ def doc_tuy_chon_thu_vien(tien_to):
     mac_dinh = ['scikit-learn'] + ['PyTorch']
     lua_chon = o_nhieu_chon('Thư viện tiêu chuẩn để so sánh', ['scikit-learn', 'PyTorch'], f'{tien_to}_thu_vien', mac_dinh)
     so_seed = int(o_so('Số lần chạy (mỗi lần một seed khác nhau)', f'{tien_to}_so_seed', 3, min_value=1, max_value=10, step=1))
-    dong_bo = o_tich('PyTorch dùng cùng khởi tạo và cùng thứ tự mini-batch với mô hình tự viết', f'{tien_to}_dong_bo', True,
-                     help='Bật: nếu thư viện tự viết đúng thì đường hội tụ của hai bên phải trùng nhau (kiểm chứng tính đúng). '
-                          'Tắt: mỗi bên tự khởi tạo ngẫu nhiên, dùng để so sánh độ chính xác độc lập.')
-    quet = o_tich('Quét thêm nhiều tốc độ học (chạy lâu hơn)', f'{tien_to}_quet', False,
-                  help='Huấn luyện lại với tốc độ học 0.001 đến 1.0 để xem độ ổn định hội tụ.')
+    # dong_bo = o_tich('PyTorch dùng cùng khởi tạo và cùng thứ tự mini-batch với mô hình tự viết', f'{tien_to}_dong_bo', True,
+    #                  help='Bật: nếu thư viện tự viết đúng thì đường hội tụ của hai bên phải trùng nhau (kiểm chứng tính đúng). '
+    #                       'Tắt: mỗi bên tự khởi tạo ngẫu nhiên, dùng để so sánh độ chính xác độc lập.')
+    dong_bo = o_tich('PyTorch dùng cùng khởi tạo và cùng thứ tự mini-batch với mô hình tự viết', f'{tien_to}_dong_bo', True)
+    # quet = o_tich('Quét thêm nhiều tốc độ học (chạy lâu hơn)', f'{tien_to}_quet', False,
+    #               help='Huấn luyện lại với tốc độ học 0.001 đến 1.0 để xem độ ổn định hội tụ.')
+    quet = o_tich('Quét thêm nhiều tốc độ học (chạy lâu hơn)', f'{tien_to}_quet', False)
     thu_vien = []
     if 'scikit-learn' in lua_chon:
         thu_vien.append('sklearn')
@@ -92,16 +94,20 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
         st.dataframe(kq['bang_cuoi'][['Thư viện', 'Thời gian huấn luyện (s, tb)']])
 
     with tab_quet:
-        quet = ket.get('quet')
-        if quet is None:
-            st.info('Bật "Quét thêm nhiều tốc độ học" ở thanh bên rồi chạy lại để có phần này.')
-        else:
-            muc_ket_qua('loss kiểm định cuối cùng theo tốc độ học (ô trống = phân kỳ)')
-            st.line_chart(quet['val_loss'])
-            with muc_chi_tiet('bảng số liệu'):
-                st.dataframe(quet['val_loss'])
-                st.write('Độ chính xác kiểm thử theo tốc độ học' if cls else 'RMSE chuẩn hoá kiểm thử theo tốc độ học')
-                st.dataframe(quet['kiem_thu'])
+            quet = ket.get('quet')
+            if quet is None:
+                st.info('Bật "Quét thêm nhiều tốc độ học" ở thanh bên rồi chạy lại để có phần này.')
+            else:
+                muc_ket_qua('loss kiểm định cuối cùng theo tốc độ học (ô trống = phân kỳ)')
+                # Lọc bỏ các giá trị vượt ngưỡng phân kỳ để biểu đồ không bị kéo giãn trục Y
+                nguong_phan_ky = 2.0 if cls else 10.0
+                df_loss_ve = quet['val_loss'].where(quet['val_loss'] <= nguong_phan_ky)
+                
+                st.line_chart(df_loss_ve)
+                with muc_chi_tiet('bảng số liệu'):
+                    st.dataframe(quet['val_loss'])
+                    st.write('Độ chính xác kiểm thử theo tốc độ học' if cls else 'RMSE chuẩn hoá kiểm thử theo tốc độ học')
+                    st.dataframe(quet['kiem_thu'])
 
     with tab_xuat:
         png = ve_hinh_png(kq, kieu, thong_tin)

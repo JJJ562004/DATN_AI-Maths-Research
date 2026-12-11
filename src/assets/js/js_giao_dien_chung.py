@@ -2,8 +2,8 @@ TU_DIEN_BANG = {
     'Sort ascending': 'Sắp xếp tăng dần', 'Sort descending': 'Sắp xếp giảm dần', 'Clear sort': 'Bỏ sắp xếp',
     'Statistics': 'Thống kê', 'Autosize': 'Tự điều chỉnh độ rộng', 'Pin column': 'Ghim cột',
     'Unpin column': 'Bỏ ghim cột', 'Hide column': 'Ẩn cột', 'Format': 'Định dạng',
-    'Download as CSV': 'Tải về CSV', 'Search': 'Tìm kiếm', 'Fullscreen': 'Toàn màn hình',
-    'Exit fullscreen': 'Thoát toàn màn hình', 'Copy': 'Sao chép',
+    'Download as CSV': 'Tải về CSV','Download as PNG': 'Tải về PNG', 'Search': 'Tìm kiếm', 'Fullscreen': 'Toàn màn hình',
+    'Exit fullscreen': 'Thoát toàn màn hình', 'Copy': 'Sao chép', 'Show data': 'Hiển thị dữ liệu', 'Show chart': 'Hiển thị biểu đồ',
 }
 
 MA_VIET_HOA = """
