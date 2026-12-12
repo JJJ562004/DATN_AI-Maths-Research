@@ -40,12 +40,7 @@ def doc_tuy_chon_thu_vien(tien_to):
     mac_dinh = ['scikit-learn'] + ['PyTorch']
     lua_chon = o_nhieu_chon('Thư viện tiêu chuẩn để so sánh', ['scikit-learn', 'PyTorch'], f'{tien_to}_thu_vien', mac_dinh)
     so_seed = int(o_so('Số lần chạy (mỗi lần một seed khác nhau)', f'{tien_to}_so_seed', 3, min_value=1, max_value=10, step=1))
-    # dong_bo = o_tich('PyTorch dùng cùng khởi tạo và cùng thứ tự mini-batch với mô hình tự viết', f'{tien_to}_dong_bo', True,
-    #                  help='Bật: nếu thư viện tự viết đúng thì đường hội tụ của hai bên phải trùng nhau (kiểm chứng tính đúng). '
-    #                       'Tắt: mỗi bên tự khởi tạo ngẫu nhiên, dùng để so sánh độ chính xác độc lập.')
     dong_bo = o_tich('PyTorch dùng cùng khởi tạo và cùng thứ tự mini-batch với mô hình tự viết', f'{tien_to}_dong_bo', True)
-    # quet = o_tich('Quét thêm nhiều tốc độ học (chạy lâu hơn)', f'{tien_to}_quet', False,
-    #               help='Huấn luyện lại với tốc độ học 0.001 đến 1.0 để xem độ ổn định hội tụ.')
     quet = o_tich('Quét thêm nhiều tốc độ học (chạy lâu hơn)', f'{tien_to}_quet', False)
     thu_vien = []
     if 'scikit-learn' in lua_chon:
@@ -79,15 +74,15 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
             st.bar_chart(kq['bang_cuoi'].set_index('Thư viện')[['Độ chính xác kiểm thử (tb)']])
         else:
             with muc_chi_tiet('RMSE, MAE, R² theo từng đại lượng (đơn vị gốc)'):
-                st.write('RMSE (càng thấp càng tốt)')
+                st.write('RMSE')
                 st.dataframe(kq['rmse'])
                 st.write('MAE')
                 st.dataframe(kq['mae'])
                 st.write('R²')
                 st.dataframe(kq['r2'])
-        with muc_giai_thich('nhận xét tự động từ số liệu'):
-            for cau in kq['nhan_xet']:
-                st.write('- ' + cau)
+        # with muc_giai_thich('nhận xét tự động từ số liệu'):
+        #     for cau in kq['nhan_xet']:
+        #         st.write('- ' + cau)
 
     with tab_toc_do:
         muc_ket_qua('thời gian huấn luyện')

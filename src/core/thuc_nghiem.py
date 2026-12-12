@@ -292,7 +292,7 @@ def tong_hop(kieu, ket_qua, d):
         kq['rmse'] = pd.DataFrame(rm, index=ten_cot).T
         kq['mae'] = pd.DataFrame(ma, index=ten_cot).T
         kq['r2'] = pd.DataFrame(r2b, index=ten_cot).T
-    kq['nhan_xet'] = nhan_xet(kieu, kq['bang_cuoi'], kq['bang_hoi_tu'], len(cac_seed))
+    #kq['nhan_xet'] = nhan_xet(kieu, kq['bang_cuoi'], kq['bang_hoi_tu'], len(cac_seed))
     return kq
 
 
@@ -301,31 +301,31 @@ def _tb_bo_nan(ds):
     return float(np.nanmean(ds)) if not np.all(np.isnan(ds)) else np.nan
 
 
-def nhan_xet(kieu, bang_cuoi, bang_hoi_tu, so_seed):
-    cls = kieu == 'phan_loai'
-    cot = 'Độ chính xác kiểm thử (tb)' if cls else 'RMSE chuẩn hoá kiểm thử (tb)'
-    cot_sd = cot.replace('(tb)', '(std)')
-    ten_cot = 'độ chính xác kiểm thử' if cls else 'RMSE chuẩn hoá kiểm thử'
-    b = bang_cuoi.set_index('Thư viện')
-    cau = []
-    tv = b.loc['Tự viết']
-    for ten in b.index:
-        if ten == 'Tự viết':
-            continue
-        khac = tv[cot] - b.loc[ten, cot]
-        dao_dong = max(tv[cot_sd], b.loc[ten, cot_sd])
-        cau.append(f'So với {ten}: {ten_cot} của thư viện tự viết là {tv[cot]:.4f}, của {ten} là {b.loc[ten, cot]:.4f} '
-                   f'(chênh {khac:+.4f}; độ lệch chuẩn giữa {so_seed} lần chạy lớn nhất là {dao_dong:.4f}). '
-                   + ('Chênh lệch nằm trong mức dao động giữa các lần chạy.' if abs(khac) <= dao_dong and so_seed > 1
-                      else ('Cần chạy thêm seed để kết luận về chênh lệch này.' if so_seed == 1
-                            else 'Chênh lệch lớn hơn mức dao động giữa các lần chạy.')))
-    h = bang_hoi_tu.set_index('Thư viện')
-    for ten in h.index:
-        if ten != 'Tự viết':
-            cau.append(f'Đường hội tụ ({ten} so với tự viết): loss huấn luyện lệch lớn nhất {h.loc[ten, "Lệch loss lớn nhất so với tự viết (tb)"]:.2e}; '
-                       f'epoch đạt 95% mức giảm loss: {h.loc[ten, "Epoch đạt 95% mức giảm loss (tb)"]:.1f} '
-                       f'so với {h.loc["Tự viết", "Epoch đạt 95% mức giảm loss (tb)"]:.1f} của tự viết.')
-    return cau
+# def nhan_xet(kieu, bang_cuoi, bang_hoi_tu, so_seed):
+#     cls = kieu == 'phan_loai'
+#     cot = 'Độ chính xác kiểm thử (tb)' if cls else 'RMSE chuẩn hoá kiểm thử (tb)'
+#     cot_sd = cot.replace('(tb)', '(std)')
+#     ten_cot = 'độ chính xác kiểm thử' if cls else 'RMSE chuẩn hoá kiểm thử'
+#     b = bang_cuoi.set_index('Thư viện')
+#     cau = []
+#     tv = b.loc['Tự viết']
+#     for ten in b.index:
+#         if ten == 'Tự viết':
+#             continue
+#         khac = tv[cot] - b.loc[ten, cot]
+#         dao_dong = max(tv[cot_sd], b.loc[ten, cot_sd])
+#         cau.append(f'So với {ten}: {ten_cot} của thư viện tự viết là {tv[cot]:.4f}, của {ten} là {b.loc[ten, cot]:.4f} '
+#                    f'(chênh {khac:+.4f}; độ lệch chuẩn giữa {so_seed} lần chạy lớn nhất là {dao_dong:.4f}). '
+#                    + ('Chênh lệch nằm trong mức dao động giữa các lần chạy.' if abs(khac) <= dao_dong and so_seed > 1
+#                       else ('Cần chạy thêm seed để kết luận về chênh lệch này.' if so_seed == 1
+#                             else 'Chênh lệch lớn hơn mức dao động giữa các lần chạy.')))
+#     h = bang_hoi_tu.set_index('Thư viện')
+#     for ten in h.index:
+#         if ten != 'Tự viết':
+#             cau.append(f'Đường hội tụ ({ten} so với tự viết): loss huấn luyện lệch lớn nhất {h.loc[ten, "Lệch loss lớn nhất so với tự viết (tb)"]:.2e}; '
+#                        f'epoch đạt 95% mức giảm loss: {h.loc[ten, "Epoch đạt 95% mức giảm loss (tb)"]:.1f} '
+#                        f'so với {h.loc["Tự viết", "Epoch đạt 95% mức giảm loss (tb)"]:.1f} của tự viết.')
+#     return cau
 
 
 def bang_dai(ket_qua):

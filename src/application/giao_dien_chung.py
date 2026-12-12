@@ -4,6 +4,8 @@ import threading
 import time
 import traceback
 import json
+import os
+import pickle
 
 import numpy as np
 import pandas as pd
@@ -347,13 +349,47 @@ CAC_VIEC = {'viec_mnist': ('kq_huan_luyen', 'Huấn luyện MNIST'),
             'viec_tn_thoi_tiet': ('kq_tn_thoi_tiet', 'Thực nghiệm thời tiết')}
 
 
+THU_MUC_KET_QUA = 'du_lieu/ket_qua_luu'
+# khoá kết quả -> khoá đếm lần tự tải file mô hình (để refresh không tải lại file)
+KHOA_TAI_MO_HINH = {'kq_huan_luyen': 'da_tai_mnist', 'kq_thoi_tiet': 'da_tai_thoi_tiet'}
+
+
+def luu_ket_qua(khoa_kq, ket_qua):
+    try:
+        os.makedirs(THU_MUC_KET_QUA, exist_ok=True)
+        tam = os.path.join(THU_MUC_KET_QUA, khoa_kq + '.tmp')
+        with open(tam, 'wb') as f:
+            pickle.dump(ket_qua, f)
+        os.replace(tam, os.path.join(THU_MUC_KET_QUA, khoa_kq + '.pkl'))
+    except Exception as loi:
+        print(f'Không lưu được {khoa_kq}: {loi}')
+
+
+def doc_ket_qua(khoa_kq):
+    duong_dan = os.path.join(THU_MUC_KET_QUA, khoa_kq + '.pkl')
+    if not os.path.exists(duong_dan):
+        return None
+    try:
+        with open(duong_dan, 'rb') as f:
+            return pickle.load(f)
+    except Exception:
+        return None
+
+
 def thu_ket_qua_viec_nen():
-    # việc nào đã xong mà chưa được nhận thì đưa kết quả vào session_state để mọi trang dùng được
     for khoa_viec, (khoa_kq, _) in CAC_VIEC.items():
         viec = st.session_state.get(khoa_viec)
         if viec is not None and viec.trang == 'xong' and not viec.da_nhan:
             st.session_state[khoa_kq] = viec.ket_qua
             viec.da_nhan = True
+            luu_ket_qua(khoa_kq, viec.ket_qua)
+        elif khoa_kq not in st.session_state:
+            # vừa refresh trang: nạp lại kết quả đã lưu
+            ket_qua = doc_ket_qua(khoa_kq)
+            if ket_qua is not None:
+                st.session_state[khoa_kq] = ket_qua
+                if khoa_kq in KHOA_TAI_MO_HINH and isinstance(ket_qua, dict) and 'b6' in ket_qua:
+                    st.session_state[KHOA_TAI_MO_HINH[khoa_kq] + '_dem'] = (ket_qua['b6'].get('ma'), 3)
 
 
 def nut_dieu_khien(khoa_viec, khoa_nut, duoc_phep, nhan_chay):
