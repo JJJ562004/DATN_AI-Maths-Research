@@ -126,14 +126,14 @@ def hien_thi_tong_hop(ham_theo_giai_doan, ten_giai_doan):
             muc['Số lần gọi'] += dong['Số lần gọi']
             muc['Giai đoạn'].append(ten_giai_doan.get(ma, ma))
     tat_ca = liet_ke_thu_vien()
-    with st.expander(f'Chi tiết: thư viện tự viết đã dùng trong cả quy trình ({len(set(gop) & tat_ca)}/{len(tat_ca)} hàm)'):
+    with st.expander(f'Chi tiết: thư viện tự viết đã dùng trong cả quy trình ({len(set(gop) & tat_ca)} hàm)'):
         if not gop:
             st.write('Chưa ghi nhận hàm nào.')
             return
         st.dataframe(pd.DataFrame([{'Tệp': t, 'Hàm / lớp': h, 'Tổng số lần gọi': m['Số lần gọi'],
                                     'Dùng ở': ', '.join(m['Giai đoạn']), 'Vai trò': m['Vai trò']}
                                 for (t, h), m in sorted(gop.items())]))
-        chua_dung = sorted(tat_ca - set(gop))
-        if chua_dung:
-            st.write('Các hàm chưa được gọi:')
-            st.dataframe(pd.DataFrame(chua_dung, columns=['Tệp', 'Hàm / lớp']))
+        # chua_dung = sorted(tat_ca - set(gop))
+        # if chua_dung:
+        #     st.write('Các hàm chưa được gọi:')
+        #     st.dataframe(pd.DataFrame(chua_dung, columns=['Tệp', 'Hàm / lớp']))

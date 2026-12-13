@@ -67,7 +67,10 @@ def doc_cau_hinh():
     batch = o_chon('Kích thước mini-batch', [16, 32, 64, 128], 'tt_batch', 32)
     momentum = o_so('Lực quán tính (momentum)', 'tt_momentum', 0.9, min_value=0.0, max_value=0.99, step=0.05)
     luu = o_tich('Tự tải mô hình về máy sau khi huấn luyện', 'tt_luu', True)
-
+    dung_som = o_tich('Dừng sớm: cuối huấn luyện khôi phục trọng số ở epoch có loss kiểm định thấp nhất', 'hl_dung_som', True)
+    kien_nhan = o_so('Dừng hẳn nếu từng ấy epoch liền không có loss kiểm định tốt hơn', 'hl_kien_nhan', 5, min_value=0, max_value=20, step=1)
+    he_so_l2 = o_so('Hệ số điều chuẩn L2 (0 để tắt)', 'hl_he_so_l2', 0.0, min_value=0.0, max_value=0.003, step=0.0001, format='%.4f')
+        
     try:
         ds_lop_an = [int(s) for s in lop_an.split(',') if s.strip()]
         if not ds_lop_an or min(ds_lop_an) <= 0:
@@ -376,7 +379,7 @@ def hien_thi_ket_qua(kq):
             with cot2:
                 st.write('Trung bình theo tháng')
                 theo_thang = df.groupby(df['time'].dt.month)[chon].mean().to_frame(ten_hien_thi(chon))
-                st.bar_chart(theo_thang)
+                st.bar_chart(theo_thang, horizontal=True)
         ly_thuyet('Chuỗi thời gian chia theo thứ tự ngày để tập kiểm thử luôn nằm sau tập huấn luyện. '
                   'Mô hình tối thiểu hoá rủi ro thực nghiệm với hàm mất mát bình phương.',
                   r"R_{emp}(\theta)=\frac{1}{N}\sum_{n=1}^{N}\big(y_n-f(x_n,\theta)\big)^2")
@@ -436,10 +439,10 @@ def hien_thi_ket_qua(kq):
         hien_thi_ham_da_dung(ham.get('b4'))
 
     with cac_tab[4]:
-        muc_ket_qua('chỉ số trên tập kiểm thử (đơn vị gốc)')
+        muc_ket_qua('chỉ số trên tập kiểm thử')
         st.dataframe(b5['chi_tiet'])
-        st.write('RMSE chia cho RMSE của mô hình "trung bình" (dưới 1 là tốt hơn việc luôn đoán trung bình)')
-        st.bar_chart(b5['rmse_chuan_hoa'])
+        st.write('RMSE chia cho RMSE của mô hình trung bình')
+        st.bar_chart(b5['rmse_chuan_hoa'], horizontal=True)
         with muc_giai_thich('cách tính MAE, RMSE, R² của một đại lượng'):
             dong_cs = chon_dong(b5['chi_tiet'], 'tt_chon_chi_so', 'Bấm vào một đại lượng.')
             if dong_cs is not None:
@@ -458,15 +461,13 @@ def hien_thi_ket_qua(kq):
                 st.write('Phân bố sai số (thực tế - dự đoán)')
                 sai = b5['Y_test'][:, j] - b5['du_doan']['mlp'][:, j]
                 dem, bien = np.histogram(sai, bins=20)
-                st.bar_chart(pd.DataFrame({'Số ngày': dem}, index=[f'{(bien[i] + bien[i + 1]) / 2:.1f}' for i in range(20)]))
+                st.bar_chart(pd.DataFrame({'Số ngày': dem}, index=[f'{(bien[i] + bien[i + 1]) / 2:.1f}' for i in range(20)]), horizontal=True)
             st.write('Sai số tuyệt đối trung bình theo tháng')
-            st.bar_chart(b5['sai_so_theo_thang'][[ten_hien_thi(chon5)]])
+            st.bar_chart(b5['sai_so_theo_thang'][[ten_hien_thi(chon5)]], horizontal=True)
         with muc_chi_tiet('10 ngày dự đoán sai nhiều nhất (bấm vào một dòng để xem mạng tính thế nào)'):
             dong_te = chon_dong(b5['te_nhat'], 'tt_chon_te', 'Bấm vào một ngày.')
             if dong_te is not None:
                 giai_thich_ngay_te_nhat(kq, dong_te)
-        st.info('Mô hình chỉ biết ngày nên chỉ học được thời tiết điển hình của mùa: nhiệt độ dự đoán khá tốt, '
-                'lượng mưa và gió có R² gần 0 là bình thường.')
         ly_thuyet('MAE, RMSE và R² đo sai số trên tập kiểm thử.',
                   r"RMSE=\sqrt{\frac{1}{N}\sum_n(y_n-\hat y_n)^2},\quad R^2=1-\frac{\sum_n(y_n-\hat y_n)^2}{\sum_n(y_n-\bar y)^2}")
         hien_thi_ham_da_dung(ham.get('b5'))
@@ -485,7 +486,7 @@ def hien_thi_ket_qua(kq):
 
 
 def hien_thi_huan_luyen_thoi_tiet():
-    hero('Huấn luyện mô hình dự đoán thời tiết',
+    hero('Huấn luyện mô hình dự đoán đại lượng thời tiết',
          """Bài toán hồi quy dự đoán các đại lượng thời tiết (nhiệt độ, lượng mưa, gió) theo ngày trong năm với mô hình hồi quy dùng mạng nơ-ron """,
          ['Hồi quy nhiều đầu ra', 'Đặc trưng sin/cos', '6 giai đoạn'])
     with st.sidebar:
@@ -559,7 +560,7 @@ def hien_thi_chi_tiet(mo_hinh, ngay, khoa='dd_ct'):
 
 
 def hien_thi_du_doan_thoi_tiet():
-    st.header('Dự đoán thời tiết theo ngày')
+    st.header('Dự đoán đại lượng thời tiết theo ngày')
     with st.expander('Dùng file mô hình khác (tùy chọn)'):
         st.file_uploader('File .pkl tải về sau khi huấn luyện', type=['pkl'], key='dd_tt_mo_hinh_tai_len')
     mo_hinh, df, df_tr, nguon, nguon_du_lieu = lay_mo_hinh()
@@ -576,8 +577,8 @@ def hien_thi_du_doan_thoi_tiet():
                 'Nguồn dữ liệu': nguon_du_lieu}
     hien_thi_thong_tin_mo_hinh(nguon, mo_hinh.mang.cac_lop, thong_so, DUONG_DAN_LUU if nguon.startswith('mô hình mặc định') else None)
     
-    st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '
-               'không phải dự báo cho một ngày cụ thể. Lượng mưa và gió đặc biệt không chắc chắn.')
+    # st.warning('Mô hình chỉ biết ngày trong năm nên kết quả là thời tiết điển hình của mùa vào ngày đó, '
+    #            'không phải dự báo cho một ngày cụ thể. Lượng mưa và gió đặc biệt không chắc chắn.')
 
     hom_nay = datetime.date.today()
     cot1, cot2 = st.columns(2)
@@ -638,13 +639,13 @@ def hien_thi_du_doan_thoi_tiet():
         st.dataframe(pd.concat([so_sanh, du_doan_lai.set_index(so_sanh.index)], axis=1).round(1))
 
     # cùng ngày các năm trước
-    ngay0 = cac_ngay[0]
-    cung_ngay = df[(df['time'].dt.month == ngay0.month) & (df['time'].dt.day == ngay0.day)]
-    if len(cung_ngay):
-        st.markdown(f'**Cùng ngày {ngay0.day:02d}/{ngay0.month:02d} của các năm trước**')
-        bang_nam = cung_ngay.set_index(cung_ngay['time'].dt.year)[cac_cot].copy()
-        bang_nam.columns = ten_cot
-        st.dataframe(bang_nam)
+    # ngay0 = cac_ngay[0]
+    # cung_ngay = df[(df['time'].dt.month == ngay0.month) & (df['time'].dt.day == ngay0.day)]
+    # if len(cung_ngay):
+    #     st.markdown(f'**Cùng ngày {ngay0.day:02d}/{ngay0.month:02d} của các năm trước**')
+    #     bang_nam = cung_ngay.set_index(cung_ngay['time'].dt.year)[cac_cot].copy()
+    #     bang_nam.columns = ten_cot
+    #     st.dataframe(bang_nam)
 
     with muc_giai_thich('mạng tính ra dự đoán của ngày đầu tiên như thế nào'):
         hien_thi_chi_tiet(mo_hinh, cac_ngay[0])

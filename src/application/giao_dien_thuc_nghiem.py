@@ -71,9 +71,9 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
         muc_ket_qua('độ chính xác trên tập kiểm thử')
         st.dataframe(kq['bang_cuoi'])
         if cls:
-            st.bar_chart(kq['bang_cuoi'].set_index('Thư viện')[['Độ chính xác kiểm thử (tb)']])
+            st.bar_chart(kq['bang_cuoi'].set_index('Thư viện')[['Độ chính xác kiểm thử (tb)']], horizontal=True)
         else:
-            with muc_chi_tiet('RMSE, MAE, R² theo từng đại lượng (đơn vị gốc)'):
+            with muc_chi_tiet('RMSE, MAE, R² theo từng đại lượng'):
                 st.write('RMSE')
                 st.dataframe(kq['rmse'])
                 st.write('MAE')
@@ -107,7 +107,7 @@ def hien_thi_ket_qua(kieu, ket, tien_to):
     with tab_xuat:
         png = ve_hinh_png(kq, kieu, thong_tin)
         if png is None:
-            st.info('Cài matplotlib (pip install matplotlib) để xuất hình PNG cho báo cáo.')
+            st.info('Cài matplotlib (!pip install matplotlib) để xuất hình PNG.')
         else:
             st.image(png)
             st.download_button('Tải hình PNG', data=png, file_name=f'hoi_tu_{tien_to}.png', mime='image/png',

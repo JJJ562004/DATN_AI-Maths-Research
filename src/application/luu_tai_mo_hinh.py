@@ -16,6 +16,7 @@ FILE_CHO_PHEP = {
     ('numpy.core.multiarray', 'scalar'), ('numpy._core.multiarray', 'scalar'),
     ('numpy.random._pickle', '__randomstate_ctor'), ('numpy.random._pickle', '__generator_ctor'),
     ('numpy.random._pickle', '__bit_generator_ctor'),
+    ('numpy._core.numeric', '_frombuffer'), ('numpy.core.numeric', '_frombuffer'),
 }
 
 

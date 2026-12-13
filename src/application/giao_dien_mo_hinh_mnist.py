@@ -86,7 +86,7 @@ def tao_mo_hinh(so_dau_vao, cau_hinh, tocdohoc):
     for so_no_ron in cau_hinh['lop_an']:
         mo_hinh.them(LopDense(so_no_ron, cau_hinh['kich_hoat']))
     mo_hinh.them(LopDense(SO_LOP))
-    mo_hinh.bien_dich(CrossEntropyLoss, SGDMomentum(tocdohoc=tocdohoc, lucquantinh=cau_hinh['momentum']))
+    mo_hinh.bien_dich(CrossEntropyLoss, SGDMomentum(tocdohoc=tocdohoc, lucquantinh=cau_hinh['momentum']), he_so_l2=cau_hinh['he_so_l2'])
     return mo_hinh
 
 
@@ -174,7 +174,9 @@ def doc_cau_hinh():
     batch = o_chon('Kích thước mini-batch', [16, 32, 64, 128, 256], 'hl_batch', 64)
     momentum = o_so('Lực quán tính (momentum)', 'hl_momentum', 0.9, min_value=0.0, max_value=0.99, step=0.05)
     luu = o_tich('Tự tải mô hình về máy sau khi huấn luyện', 'hl_luu', True)
-
+    dung_som = o_tich('Dừng sớm: cuối huấn luyện khôi phục trọng số ở epoch có loss kiểm định thấp nhất', 'hl_dung_som', True)
+    kien_nhan = o_so('Dừng hẳn nếu từng ấy epoch liền không có loss kiểm định tốt hơn', 'hl_kien_nhan', 5, min_value=0, max_value=20, step=1)
+    he_so_l2 = o_so('Hệ số điều chuẩn L2 (0 để tắt)', 'hl_he_so_l2', 0.0, min_value=0.0, max_value=0.003, step=0.0001, format='%.4f')    
     try:
         ds_lop_an = [int(s) for s in lop_an.split(',') if s.strip()]
         if not ds_lop_an or min(ds_lop_an) <= 0:
@@ -187,7 +189,7 @@ def doc_cau_hinh():
         return None
     return {'du_lieu': du_lieu, 'lop_an': ds_lop_an, 'kich_hoat': kich_hoat,
             'ds_lr': sorted(ds_lr), 'epoch_tc': int(epoch_tc), 'epoch': int(epoch), 'batch': int(batch),
-            'momentum': float(momentum), 'luu': luu}
+            'momentum': float(momentum), 'luu': luu, 'dung_som': dung_som, 'kien_nhan': int(kien_nhan), 'he_so_l2': float(he_so_l2)}
 
 
 def chay_quy_trinh(cau_hinh, viec=None):
@@ -300,7 +302,7 @@ def chay_cac_giai_doan(cau_hinh, td, viec):
     mo_hinh = tao_mo_hinh(so_dau_vao, cau_hinh, lr_tot)
     dang_chay.update(mo_hinh=mo_hinh, nhan='Huấn luyện cuối', so_epoch=cau_hinh['epoch'])
     ls = mo_hinh.huan_luyen(X_tr_s, y_tr1, so_epoch=cau_hinh['epoch'], kich_thuoc_batch=cau_hinh['batch'],
-                            du_lieu_kiem_dinh=(X_tc_s, y_tc1), verbose=0, sau_moi_epoch=cap_nhat_tien_do)
+                            du_lieu_kiem_dinh=(X_tc_s, y_tc1), verbose=0, sau_moi_epoch=cap_nhat_tien_do, dung_som=cau_hinh['dung_som'], kien_nhan=cau_hinh['kien_nhan'])
     live.xoa()
     dang_chay['mo_hinh'] = None
     mo_hinh.tinh_gradient(X_tr_s[:cau_hinh['batch']], y_tr1[:cau_hinh['batch']])
@@ -390,7 +392,7 @@ def hien_thi_ket_qua(kq):
             cot1, cot2 = st.columns(2)
             with cot1:
                 st.write('Số ảnh của từng chữ số trong mỗi tập')
-                st.bar_chart(b1['phan_bo'])
+                st.bar_chart(b1['phan_bo'], horizontal=True)
             with cot2:
                 st.write('Mỗi chữ số một ảnh mẫu')
                 hien_thi_luoi(b1['anh_mau'], so_cot=5)
@@ -476,7 +478,7 @@ def hien_thi_ket_qua(kq):
         c3.metric('F1 trung bình', f"{b5['macro'][2]:.4f}")
         c4.metric('Số ảnh đoán sai', b5['so_loi'])
         st.write('Precision, Recall, F1 theo từng chữ số')
-        st.bar_chart(b5['bang_lop'][['Precision', 'Recall', 'F1']])
+        st.bar_chart(b5['bang_lop'][['Precision', 'Recall', 'F1']], horizontal=True)
         with muc_chi_tiet('ma trận nhầm lẫn (hàng: nhãn thật, cột: dự đoán)'):
             st.markdown(bang_nham_lan_html(b5['cm']), unsafe_allow_html=True)
         with muc_giai_thich('cách tính Precision, Recall, F1 của một chữ số'):
@@ -488,7 +490,7 @@ def hien_thi_ket_qua(kq):
             if dong_cap is not None:
                 giai_thich_cap_nham(kq, dong_cap)
         with muc_chi_tiet('độ tin cậy khi đoán đúng và đoán sai'):
-            st.bar_chart(b5['do_tin_cay'])
+            st.bar_chart(b5['do_tin_cay'], horizontal=True)
         if b5['anh_loi']:
             with muc_chi_tiet('một số ảnh bị đoán sai'):
                 hien_thi_luoi(b5['anh_loi'], so_cot=6)
@@ -646,7 +648,7 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
             for i, lop in enumerate(mo_hinh.cac_lop, start=1):
                 a = HAM_KICH_HOAT[lop.kich_hoat][0](lop.z)[0]
                 st.write(f'Lớp {i}: ' + (f'đầu ra a của {len(a)} nơ-ron' if lop.kich_hoat else 'logits z của 10 chữ số'))
-                st.bar_chart(pd.DataFrame({'giá trị': a}, index=[str(j) for j in range(len(a))]))
+                st.bar_chart(pd.DataFrame({'giá trị': a}, index=[str(j) for j in range(len(a))]), horizontal=True)
         with muc_giai_thich('một nơ-ron tính ra giá trị như thế nào'):
             chi_so_lop = int(st.selectbox('Lớp', list(range(len(mo_hinh.cac_lop))), key=f'{khoa}_lop',
                                           format_func=lambda i: f'Lớp {i + 1}'))
@@ -659,7 +661,7 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
         c1.metric('Chữ số dự đoán', du_doan)
         c2.metric('Độ tin cậy', f'{xac_suat[du_doan]:.2%}')
         bang = pd.DataFrame({'Logit z': logits, 'Xác suất p': xac_suat}, index=[str(k) for k in range(SO_LOP)])
-        st.bar_chart(bang[['Xác suất p']])
+        st.bar_chart(bang[['Xác suất p']], horizontal=True)
         with muc_giai_thich('softmax đổi logits thành xác suất'):
             st.dataframe(bang_softmax(logits))
             st.latex(r"p_k=\frac{e^{z_k-\max z}}{\sum_j e^{z_j-\max z}}")

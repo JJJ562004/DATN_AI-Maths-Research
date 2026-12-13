@@ -170,7 +170,7 @@ def trang_chu():
                     ("So sánh", "Tự viết so với thư viện chuẩn.")])
     the_dieu_huong([
         ("Phân loại ảnh MNIST", "Nhận dạng chữ số viết tay.", TRANG.get(trang_mnist_huan_luyen)),
-        ("Hồi quy thời tiết", "Dự đoán thời tiết theo ngày.", TRANG.get(trang_thoi_tiet_huan_luyen)),
+        ("Hồi quy đại lượng thời tiết", "Dự đoán đại lượng thời tiết theo ngày.", TRANG.get(trang_thoi_tiet_huan_luyen)),
         ("Thực nghiệm so sánh", "Tự viết so với thư viện chuẩn.", TRANG.get(trang_thuc_nghiem_mnist)),
         ("Kiểm tra thư viện", "Đối chiếu từng hàm tự viết.", TRANG.get(kiem_tra_cac_ham_tu_viet)),
     ])
@@ -185,7 +185,6 @@ def kiem_tra_cac_ham_tu_viet():
         if st.button("Đo lại tốc độ"):
             st.session_state.pop("kho_thoi_gian", None)
             st.rerun()
-        st.caption("Tốc độ được lưu lại trong phiên để không đổi khi thao tác với bộ lọc.")
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
         "1. Giải Tích (Calculus)",
         "2. Hàm Tối Ưu (Optimizers)",
@@ -569,8 +568,8 @@ def kiem_tra_cac_ham_tu_viet():
             df_loc = df[df["Module"].isin(loc_module)]
             st.dataframe(df_loc, use_container_width=True, hide_index=True)
 
-            st.subheader("Biểu đồ thời gian (µs, thang đo càng thấp càng nhanh)")
-            st.bar_chart(df_loc.set_index("Hàm")[["Tự viết (µs)", "Chuẩn (µs)"]])
+            st.subheader("Biểu đồ thời gian (µs)")
+            st.bar_chart(df_loc.set_index("Hàm")[["Tự viết (µs)", "Chuẩn (µs)"]], horizontal=True)
 
 
 
@@ -588,7 +587,7 @@ def trang_thoi_tiet_huan_luyen():
 
 
 def trang_thoi_tiet_du_doan():
-    hero("Dự đoán thời tiết", "Chọn một ngày trên lịch, mô hình trả về thời tiết điển hình của ngày đó.")
+    hero("Dự đoán đại lượng thời tiết", "Chọn một ngày trên lịch, mô hình trả về đại lượng thời tiết điển hình của ngày đó.")
     hien_thi_du_doan_thoi_tiet()
 
 
@@ -603,7 +602,7 @@ def trang_thuc_nghiem_thoi_tiet():
 CAC_TRANG = {
     "Tổng quan": [("Trang chủ", trang_chu)],
     "Phân loại ảnh (MNIST)": [("Huấn luyện", trang_mnist_huan_luyen), ("Dự đoán ảnh", trang_mnist_du_doan)],
-    "Hồi quy thời tiết": [("Huấn luyện", trang_thoi_tiet_huan_luyen), ("Dự đoán", trang_thoi_tiet_du_doan)],
+    "Hồi quy đại lượng thời tiết": [("Huấn luyện", trang_thoi_tiet_huan_luyen), ("Dự đoán", trang_thoi_tiet_du_doan)],
     "Thực nghiệm so sánh": [("MNIST", trang_thuc_nghiem_mnist), ("Thời tiết", trang_thuc_nghiem_thoi_tiet)],
     "Kiểm tra thư viện": [("Các hàm tự viết", kiem_tra_cac_ham_tu_viet)],
 }

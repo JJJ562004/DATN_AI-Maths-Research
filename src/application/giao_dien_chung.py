@@ -15,6 +15,11 @@ import streamlit.components.v1 as components
 from src.assets.css.css_giao_dien_chung import CSS, CSS_SVG, TONG_QUAN_ICON, CSS_THEM, CSS_TRANG_CHU
 from src.assets.js.js_giao_dien_chung import TU_DIEN_BANG, MA_VIET_HOA
 
+KHO_NHO = '_tham_so_da_nho'
+KHOmac_dinh = 'mac_dinh_luc_ve'
+THU_MUC_KET_QUA = 'du_lieu/ket_qua_luu'
+FILE_THAM_SO = os.path.join(THU_MUC_KET_QUA, 'tham_so.pkl')
+
 def ap_dung_giao_dien():
     st.markdown(f'<style>{CSS}{CSS_THEM}{CSS_TRANG_CHU}</style>', unsafe_allow_html=True)
 
@@ -71,54 +76,84 @@ def the_kpi(cac_the):
     return '<div class="luoi-kpi">' + ''.join(
         f'<div class="kpi"><div class="nhan">{html.escape(str(n))}</div><div class="so">{html.escape(str(g))}</div>'
         f'<div class="phu">{html.escape(str(p))}</div></div>' for n, g, p in cac_the) + '</div>'
-    
-KHO_NHO = '_tham_so_da_nho'
-KHO_MAC_DINH = '_mac_dinh_luc_ve'
 
+def nap_tham_so():
+    # phiên mới (vừa refresh): đọc lại các giá trị đã chọn từ file
+    if KHO_NHO in st.session_state:
+        return
+    kho = {}
+    try:
+        if os.path.exists(FILE_THAM_SO):
+            with open(FILE_THAM_SO, 'rb') as f:
+                kho = pickle.load(f)
+    except Exception:
+        kho = {}
+    st.session_state[KHO_NHO] = kho if isinstance(kho, dict) else {}
+
+
+def ghi_tham_so():
+    try:
+        os.makedirs(THU_MUC_KET_QUA, exist_ok=True)
+        with open(FILE_THAM_SO + '.tmp', 'wb') as f:
+            pickle.dump(st.session_state[KHO_NHO], f)
+        os.replace(FILE_THAM_SO + '.tmp', FILE_THAM_SO)
+    except Exception as loi:
+        print(f'Không lưu được tham số: {loi}')
 
 def nho(khoa, mac_dinh):
-    return st.session_state.get(KHO_NHO, {}).get(khoa, mac_dinh)
+    nap_tham_so()
+    return st.session_state[KHO_NHO].get(khoa, mac_dinh)
 
+def luu(khoa, gia_tri):
+    nap_tham_so()
+    kho = st.session_state[KHO_NHO]
+    if khoa not in kho or kho[khoa] != gia_tri:
+        kho[khoa] = gia_tri
+        ghi_tham_so()
+    return gia_tri
 
-def _mac_dinh(khoa, mac_dinh):
-    kho = st.session_state.setdefault(KHO_MAC_DINH, {})
+def chon_mac_dinh(khoa, mac_dinh):
+    kho = st.session_state.setdefault(KHOmac_dinh, {})
     if khoa not in st.session_state or khoa not in kho:
         kho[khoa] = nho(khoa, mac_dinh)
     return kho[khoa]
 
 
-def _luu(khoa, gia_tri):
-    st.session_state.setdefault(KHO_NHO, {})[khoa] = gia_tri
-    return gia_tri
-
-
 def o_chon(nhan, tuy_chon, khoa, mac_dinh, **k):
     tuy_chon = list(tuy_chon)
-    gia_tri = _mac_dinh(khoa, mac_dinh)
+    gia_tri = chon_mac_dinh(khoa, mac_dinh)
     chi_so = tuy_chon.index(gia_tri) if gia_tri in tuy_chon else 0
-    return _luu(khoa, st.selectbox(nhan, tuy_chon, index=chi_so, key=khoa, **k))
+    return luu(khoa, st.selectbox(nhan, tuy_chon, index=chi_so, key=khoa, **k))
 
 
 def o_so(nhan, khoa, mac_dinh, **k):
-    return _luu(khoa, st.number_input(nhan, value=_mac_dinh(khoa, mac_dinh), key=khoa, **k))
+    gia_tri = chon_mac_dinh(khoa, mac_dinh)
+    try:
+        if k.get('min_value') is not None:
+            gia_tri = max(gia_tri, k['min_value'])
+        if k.get('max_value') is not None:
+            gia_tri = min(gia_tri, k['max_value'])
+    except TypeError:
+        gia_tri = mac_dinh
+    return luu(khoa, st.number_input(nhan, value=gia_tri, key=khoa, **k))
 
 
 def o_chu(nhan, khoa, mac_dinh, **k):
-    return _luu(khoa, st.text_input(nhan, value=_mac_dinh(khoa, mac_dinh), key=khoa, **k))
+    return luu(khoa, st.text_input(nhan, value=chon_mac_dinh(khoa, mac_dinh), key=khoa, **k))
 
 
 def o_nhieu_chon(nhan, tuy_chon, khoa, mac_dinh, **k):
     tuy_chon = list(tuy_chon)
-    mac = [x for x in _mac_dinh(khoa, mac_dinh) if x in tuy_chon]
-    return _luu(khoa, st.multiselect(nhan, tuy_chon, default=mac, key=khoa, **k))
+    mac = [x for x in chon_mac_dinh(khoa, mac_dinh) if x in tuy_chon]
+    return luu(khoa, st.multiselect(nhan, tuy_chon, default=mac, key=khoa, **k))
 
 
 def o_tich(nhan, khoa, mac_dinh, **k):
-    return _luu(khoa, st.checkbox(nhan, value=_mac_dinh(khoa, mac_dinh), key=khoa, **k))
+    return luu(khoa, st.checkbox(nhan, value=chon_mac_dinh(khoa, mac_dinh), key=khoa, **k))
 
 
 def o_ngay(nhan, khoa, mac_dinh, **k):
-    return _luu(khoa, st.date_input(nhan, value=_mac_dinh(khoa, mac_dinh), key=khoa, **k))
+    return luu(khoa, st.date_input(nhan, value=chon_mac_dinh(khoa, mac_dinh), key=khoa, **k))
 
 
 class TrangThaiPill:
@@ -169,7 +204,6 @@ def ve_mang_svg(cac_lop, ten_lop=None, toi_da=9, dang_chay=True, rong=760, cao=3
         y = le_tren + (cao - le_tren - le_duoi) * (0.5 if tong == 1 else i / (tong - 1))
         return le_x + c * cach_cot, y
 
-    # SVG tự chứa CSS và được nhúng bằng thẻ img (data URI) để không bị bộ lọc HTML của Streamlit cắt thẻ svg
     phan = [f'<svg viewBox="0 0 {rong} {cao}" xmlns="http://www.w3.org/2000/svg">', f'<style>{CSS_SVG}</style>']
     lop_canh = 'canh-dong' if dang_chay else ''
     for c, lop in enumerate(cac_lop):
@@ -349,7 +383,6 @@ CAC_VIEC = {'viec_mnist': ('kq_huan_luyen', 'Huấn luyện MNIST'),
             'viec_tn_thoi_tiet': ('kq_tn_thoi_tiet', 'Thực nghiệm thời tiết')}
 
 
-THU_MUC_KET_QUA = 'du_lieu/ket_qua_luu'
 # khoá kết quả -> khoá đếm lần tự tải file mô hình (để refresh không tải lại file)
 KHOA_TAI_MO_HINH = {'kq_huan_luyen': 'da_tai_mnist', 'kq_thoi_tiet': 'da_tai_thoi_tiet'}
 

@@ -76,9 +76,10 @@ class MoHinhTuanTu:
     def them(self, lop):
         self.cac_lop.append(lop)
 
-    def bien_dich(self, ham_mat_mat, bo_toi_uu):
+    def bien_dich(self, ham_mat_mat, bo_toi_uu, he_so_l2=0.0):
         self.ham_mat_mat = ham_mat_mat
         self.bo_toi_uu = bo_toi_uu
+        self.he_so_l2 = he_so_l2
         rng = np.random.default_rng(self.seed)
         so_vao = self.so_dau_vao
         for lop in self.cac_lop:
@@ -105,6 +106,11 @@ class MoHinhTuanTu:
         da = self.ham_mat_mat.chay_nguoc(dau_ra, y)
         for lop in reversed(self.cac_lop):
             da = lop.chay_nguoc(da)
+        # điều chuẩn L2: loss_tong = loss + (lambda/2) * tổng ||W||^2
+        he_so_l2 = getattr(self, 'he_so_l2', 0.0)
+        if he_so_l2 > 0:
+            for lop in self.cac_lop:
+                lop.dW = lop.dW + he_so_l2 * lop.W
         return loss
 
     def lay_tham_so(self):
@@ -117,10 +123,13 @@ class MoHinhTuanTu:
         return thamso, grads
 
     def huan_luyen(self, X, y, so_epoch=10, kich_thuoc_batch=64, du_lieu_kiem_dinh=None,
-                   verbose=1, sau_moi_epoch=None):
+                   verbose=1, sau_moi_epoch=None, dung_som=False, kien_nhan=0):
+        # dung_som=True: cuối huấn luyện khôi phục trọng số ở epoch có loss kiểm định thấp nhất
+        # kien_nhan > 0: dừng hẳn nếu từng ấy epoch liền không có loss kiểm định tốt hơn
         rng = np.random.default_rng(self.seed)
         lich_su = {'loss': [], 'val_loss': [], 'val_acc': [],
-                   'chuan_grad': [], 'chuan_trong_so': [], 'thoi_gian': []}
+                   'chuan_grad': [], 'chuan_trong_so': [], 'thoi_gian': [], 'epoch_tot_nhat': None}
+        val_tot_nhat, trong_so_tot_nhat = np.inf, None
         for epoch in range(1, so_epoch + 1):
             bat_dau = time.time()
             thu_tu = rng.permutation(len(X))
@@ -147,6 +156,18 @@ class MoHinhTuanTu:
                 print(dong_in)
             if sau_moi_epoch is not None:
                 sau_moi_epoch(epoch, lich_su)
+            if dung_som and du_lieu_kiem_dinh is not None:
+                if val_loss < val_tot_nhat:
+                    val_tot_nhat = val_loss
+                    lich_su['epoch_tot_nhat'] = epoch
+                    trong_so_tot_nhat = [(lop.W.copy(), lop.b.copy()) for lop in self.cac_lop]
+                elif kien_nhan > 0 and epoch - lich_su['epoch_tot_nhat'] >= kien_nhan:
+                    break
+        if trong_so_tot_nhat is not None:
+            # gán vào mảng cũ (W[...] = ...) để bộ tối ưu và tham chiếu vẫn trỏ đúng
+            for lop, (W, b) in zip(self.cac_lop, trong_so_tot_nhat):
+                lop.W[...] = W
+                lop.b[...] = b
         return lich_su
 
     def danh_gia(self, X, y):
