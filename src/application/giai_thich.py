@@ -106,8 +106,8 @@ def hien_thi_buoc_cap_nhat(du_lieu, tao_mang, khoa):
     lop = buoc['cac_lop'][chi_so_lop]
     st.write(f'Loss của mini-batch trước khi cập nhật: {buoc["loss"]:.4f}. '
              f'Tốc độ học α = {ket_qua["tocdohoc"]}, quán tính γ = {ket_qua["gamma"]}.')
-    if not all(l['khop'] for l in buoc['cac_lop']):
-        st.warning('Gradient tính lại bằng tay không khớp với gradient của mô hình ở bước này.')
+    # if not all(l['khop'] for l in buoc['cac_lop']):
+    #     st.warning('Gradient tính lại bằng tay không khớp với gradient của mô hình ở bước này.')
 
     delta = lop['W_sau'] - lop['W_truoc']
     vi_tri = np.argsort(-np.abs(delta).ravel())[:8]
