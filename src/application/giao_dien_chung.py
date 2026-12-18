@@ -25,7 +25,7 @@ CHAN_TRANG = {'de_tai': 'Nghiên cứu các mô hình toán học ứng dụng t
               'sinh_vien': 'Nguyễn Ngọc Tuấn (MSSV 22115053122146), lớp 22T1',
               'giang_vien': 'PGS. TS. Võ Trung Hùng',
               'truong': 'Đại học Sư phạm Kỹ thuật, Khoa Công nghệ số',
-              'nam': 2026,
+              'nam': 2027,
               'github': 'https://github.com/jjj562004/datn_ai-maths-research'}
 
 def ap_dung_giao_dien():
@@ -38,7 +38,7 @@ def chan_trang():
                 f'<div class="de-tai">Đề tài: {html.escape(ct["de_tai"])}</div>'
                 f'<div class="dong">Sinh viên thực hiện: {html.escape(ct["sinh_vien"])}</div>'
                 f'<div class="dong">Giảng viên hướng dẫn: {html.escape(ct["giang_vien"])}</div>'
-                f'<div class="dong">{html.escape(ct["truong"])} · © {ct["nam"]} · '
+                f'<div class="dong">{html.escape(ct["truong"])} · {ct["nam"]} · '
                 f'<a href="{html.escape(ct["github"])}" target="_blank">Mã nguồn trên GitHub</a></div>'
                 f'</div>', unsafe_allow_html=True)
 
