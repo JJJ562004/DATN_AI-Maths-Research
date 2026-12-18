@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from src.assets.css.css_giao_dien_chung import CSS, CSS_SVG, TONG_QUAN_ICON, CSS_THEM, CSS_TRANG_CHU
+from src.assets.css.css_giao_dien_chung import CSS, CSS_SVG, TONG_QUAN_ICON, CSS_THEM, CSS_TRANG_CHU, CSS_CHAN_TRANG
 from src.assets.js.js_giao_dien_chung import TU_DIEN_BANG, MA_VIET_HOA
 
 KHO_NHO = '_tham_so_da_nho'
@@ -20,8 +20,27 @@ KHOmac_dinh = 'mac_dinh_luc_ve'
 THU_MUC_KET_QUA = 'du_lieu/ket_qua_luu'
 FILE_THAM_SO = os.path.join(THU_MUC_KET_QUA, 'tham_so.pkl')
 
+#footer
+CHAN_TRANG = {'de_tai': 'Nghiên cứu các mô hình toán học ứng dụng trong AI',
+              'sinh_vien': 'Nguyễn Ngọc Tuấn (MSSV 22115053122146), lớp 22T1',
+              'giang_vien': 'PGS. TS. Võ Trung Hùng',
+              'truong': 'Đại học Sư phạm Kỹ thuật, Khoa Công nghệ số',
+              'nam': 2026,
+              'github': 'https://github.com/jjj562004/datn_ai-maths-research'}
+
 def ap_dung_giao_dien():
-    st.markdown(f'<style>{CSS}{CSS_THEM}{CSS_TRANG_CHU}</style>', unsafe_allow_html=True)
+    st.markdown(f'<style>{CSS}{CSS_THEM}{CSS_TRANG_CHU}{CSS_CHAN_TRANG}</style>', unsafe_allow_html=True)
+
+
+def chan_trang():
+    ct = CHAN_TRANG
+    st.markdown(f'<div class="chan-trang">'
+                f'<div class="de-tai">Đề tài: {html.escape(ct["de_tai"])}</div>'
+                f'<div class="dong">Sinh viên thực hiện: {html.escape(ct["sinh_vien"])}</div>'
+                f'<div class="dong">Giảng viên hướng dẫn: {html.escape(ct["giang_vien"])}</div>'
+                f'<div class="dong">{html.escape(ct["truong"])} · © {ct["nam"]} · '
+                f'<a href="{html.escape(ct["github"])}" target="_blank">Mã nguồn trên GitHub</a></div>'
+                f'</div>', unsafe_allow_html=True)
 
 
 def thuong_hieu_sidebar(ten, phu):
@@ -53,16 +72,6 @@ def buoc_thuc_hien(cac_buoc):
                      f'<div class="mo-ta">{html.escape(mo_ta)}</div></div></div>', unsafe_allow_html=True)
 
 
-def the_dieu_huong(cac_the):
-    # cac_the:(tiêu đề, mô tả ngắn, trang)
-    for i in range(0, len(cac_the), 2):
-        for cot, (tieu_de, mo_ta, trang) in zip(st.columns(2), cac_the[i:i + 2]):
-            with cot, st.container(border=True):
-                st.markdown(f'<div class="the-don"><div class="ten">{html.escape(tieu_de)}</div>'
-                            f'<div class="mo-ta">{html.escape(mo_ta)}</div></div>', unsafe_allow_html=True)
-                if trang is not None:
-                    st.page_link(trang, label='Mở trang', icon=':material/arrow_forward:')
-
 # def gioi_thieu(tieu_de, cac_y):
 #     # cac_y: danh sách (nhãn, nội dung ngắn)
 #     st.markdown(f'<div class="gioi-thieu"><div class="tieu-de">{html.escape(tieu_de)}</div></div>', unsafe_allow_html=True)
@@ -78,7 +87,7 @@ def the_kpi(cac_the):
         f'<div class="phu">{html.escape(str(p))}</div></div>' for n, g, p in cac_the) + '</div>'
 
 def nap_tham_so():
-    # phiên mới (vừa refresh): đọc lại các giá trị đã chọn từ file
+    #đọc lại các giá trị đã chọn từ file
     if KHO_NHO in st.session_state:
         return
     kho = {}
@@ -443,7 +452,7 @@ def bat_dau_viec(khoa_viec, ten, ham):
 
 
 def hien_thi_tien_trinh(khoa_viec):
-    """Gọi sau khi vẽ thanh bên. Đang chạy: vẽ bảng trực tiếp đến khi xong rồi chạy lại trang. Lỗi hoặc bị dừng: báo."""
+    #Gọi sau khi vẽ thanh bên. Đang chạy: vẽ bảng trực tiếp đến khi xong rồi chạy lại trang. Lỗi hoặc bị dừng: báo.
     viec = st.session_state.get(khoa_viec)
     if viec is None:
         return

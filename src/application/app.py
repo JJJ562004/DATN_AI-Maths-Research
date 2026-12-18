@@ -26,11 +26,9 @@ import src.script_from_scratch.linear_algebra_modules.linear_algebra as my_la
 import src.script_from_scratch.probability_modules.probability as my_prob
 import src.script_from_scratch.statistic_modules.statistic as my_stat
 from src.application.giao_dien_thuc_nghiem import hien_thi_thuc_nghiem_mnist, hien_thi_thuc_nghiem_thoi_tiet
-from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, hero, hien_thi_viec_nen_sidebar,the_dieu_huong, thu_ket_qua_viec_nen, viet_hoa_bang
+from src.application.giao_dien_chung import ap_dung_giao_dien, buoc_thuc_hien, chan_trang, hero, hien_thi_viec_nen_sidebar, luoi_the, the_kpi, thu_ket_qua_viec_nen, viet_hoa_bang
 from src.application.giao_dien_mo_hinh_mnist import hien_thi_huan_luyen_mnist, hien_thi_du_doan_mnist
 from src.application.giao_dien_mo_hinh_thoi_tiet import hien_thi_huan_luyen_thoi_tiet, hien_thi_du_doan_thoi_tiet
-
-TRANG = {}
 
 BANG_TONG_HOP = [] #tổng hợp đo thời gian khi chạy tab kiểm tra thư viện
 
@@ -168,12 +166,17 @@ def trang_chu():
     buoc_thuc_hien([("Chọn tham số", "Chỉnh ở thanh bên."),
                     ("Huấn luyện", "Xem mạng và loss chuyển động."),
                     ("So sánh", "Tự viết so với thư viện chuẩn.")])
-    the_dieu_huong([
-        ("Phân loại ảnh MNIST", "Nhận dạng chữ số viết tay.", TRANG.get(trang_mnist_huan_luyen)),
-        ("Hồi quy đại lượng thời tiết", "Dự đoán đại lượng thời tiết theo ngày.", TRANG.get(trang_thoi_tiet_huan_luyen)),
-        ("Thực nghiệm so sánh", "Tự viết so với thư viện chuẩn.", TRANG.get(trang_thuc_nghiem_mnist)),
-        ("Kiểm tra thư viện", "Đối chiếu từng hàm tự viết.", TRANG.get(kiem_tra_cac_ham_tu_viet)),
-    ])
+    st.markdown(the_kpi([("Mô-đun toán tự viết", "4", "giải tích, đại số, xác suất, thống kê"),
+                         ("Bài toán", "2", "phân loại MNIST, hồi quy thời tiết"),
+                         ("Giai đoạn mỗi quy trình", "6", "từ dữ liệu đến triển khai"),
+                         ("Đối chiếu với", "2 thư viện", "scikit-learn và PyTorch")]), unsafe_allow_html=True)
+
+    st.markdown("#### Thư viện toán học tự cài đặt bằng NumPy")
+    luoi_the([("∂", "Giải tích", "Hàm kích hoạt và đạo hàm, hàm mất mát, gradient số học, bộ tối ưu SGD có quán tính."),
+              ("A⁻¹", "Đại số tuyến tính", "Nhân, chuyển vị, nghịch đảo, định thức, hạng ma trận, SVD và PCA."),
+              ("P(x)", "Xác suất", "Trung bình, phương sai, hiệp phương sai, phân phối Gaussian, Naive Bayes."),
+              ("σ²", "Thống kê", "Thống kê mô tả, chuẩn hóa z-score, ước lượng MLE và MAP, chia K-Fold.")])
+    st.caption("Bấm nút Menu ở góc trên bên trái để chọn trang.")
 
 def kiem_tra_cac_ham_tu_viet():
     hero("Kiểm tra thư viện tự viết",
@@ -538,7 +541,7 @@ def kiem_tra_cac_ham_tu_viet():
                 lambda: Ridge(alpha=he_so_lambda, fit_intercept=False).fit(X_hq, y_hq).coef_.reshape(-1, 1),
                 ten_chuan="scikit-learn Ridge", tab=T)
 
-        # K-Fold: không xáo trộn để kết quả xác định và so sánh được với KFold của sklearn
+        # Không xáo trộn để kết quả xác định và so sánh được với KFold của sklearn
         def kfold_to_text(danh_sach):
             # Mỗi dòng: (fold, số mẫu train, số mẫu test, chỉ số test)
             return np.array([[f"Fold {i + 1}", str(len(tr)), str(len(te)), str(list(map(int, te)))]
@@ -609,17 +612,17 @@ CAC_TRANG = {
 
 if hasattr(st, "navigation") and hasattr(st, "Page"):
     #mỗi trang là một hàm riêng nên Streamlit tự đặt đường dẫn theo tên hàm
-    for cac_trang in CAC_TRANG.values():
-        for ten, ham in cac_trang:
-            TRANG[ham] = st.Page(ham, title=ten, default=(ham is trang_chu))
-    trang_hien_tai = st.navigation({nhom: [TRANG[ham] for _, ham in cac_trang] for nhom, cac_trang in CAC_TRANG.items()})
+    trang_hien_tai = st.navigation({nhom: [st.Page(ham, title=ten, default=(ham is trang_chu)) for ten, ham in cac_trang]
+                                    for nhom, cac_trang in CAC_TRANG.items()})
     thu_ket_qua_viec_nen()
     with st.sidebar:
         hien_thi_viec_nen_sidebar()
     trang_hien_tai.run()
+    chan_trang()
 else:
     # Streamlit cũ chưa có st.navigation
     tat_ca = {f"{nhom} · {ten}": ham for nhom, cac_trang in CAC_TRANG.items() for ten, ham in cac_trang}
     chon = st.sidebar.radio("Trang", list(tat_ca))
     thu_ket_qua_viec_nen()
     tat_ca[chon]()
+    chan_trang()
