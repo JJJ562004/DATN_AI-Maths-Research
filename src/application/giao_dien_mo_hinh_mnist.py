@@ -648,7 +648,7 @@ def hien_thi_chi_tiet_giai_doan(td, bo, mo_hinh, canh, vector, ket_qua_anh, nhan
             for i, lop in enumerate(mo_hinh.cac_lop, start=1):
                 a = HAM_KICH_HOAT[lop.kich_hoat][0](lop.z)[0]
                 st.write(f'Lớp {i}: ' + (f'đầu ra a của {len(a)} nơ-ron' if lop.kich_hoat else 'logits z của 10 chữ số'))
-                st.bar_chart(pd.DataFrame({'giá trị': a}, index=[str(j) for j in range(len(a))]), horizontal=True)
+                st.dataframe(pd.DataFrame({'Nơ-ron': range(len(a)), 'Giá trị': a}), hide_index=True, height=300)
         with muc_giai_thich('một nơ-ron tính ra giá trị như thế nào'):
             chi_so_lop = int(st.selectbox('Lớp', list(range(len(mo_hinh.cac_lop))), key=f'{khoa}_lop',
                                           format_func=lambda i: f'Lớp {i + 1}'))
