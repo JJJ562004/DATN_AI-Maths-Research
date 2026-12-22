@@ -67,9 +67,9 @@ def doc_cau_hinh():
     batch = o_chon('Kích thước mini-batch', [16, 32, 64, 128], 'tt_batch', 32)
     momentum = o_so('Lực quán tính (momentum)', 'tt_momentum', 0.9, min_value=0.0, max_value=0.99, step=0.05)
     luu = o_tich('Tự tải mô hình về máy sau khi huấn luyện', 'tt_luu', True)
-    dung_som = o_tich('Dừng sớm: cuối huấn luyện khôi phục trọng số ở epoch có loss kiểm định thấp nhất', 'hl_dung_som', True)
-    kien_nhan = o_so('Dừng hẳn nếu từng ấy epoch liền không có loss kiểm định tốt hơn', 'hl_kien_nhan', 5, min_value=0, max_value=20, step=1)
-    he_so_l2 = o_so('Hệ số điều chuẩn L2 (0 để tắt)', 'hl_he_so_l2', 0.0, min_value=0.0, max_value=0.003, step=0.0001, format='%.4f')
+    # dung_som = o_tich('Dừng sớm: cuối huấn luyện khôi phục trọng số ở epoch có loss kiểm định thấp nhất', 'hl_dung_som', True)
+    # kien_nhan = o_so('Dừng hẳn nếu từng ấy epoch liền không có loss kiểm định tốt hơn', 'hl_kien_nhan', 5, min_value=0, max_value=20, step=1)
+    # he_so_l2 = o_so('Hệ số điều chuẩn L2 (0 để tắt)', 'hl_he_so_l2', 0.0, min_value=0.0, max_value=0.003, step=0.0001, format='%.4f')
         
     try:
         ds_lop_an = [int(s) for s in lop_an.split(',') if s.strip()]
@@ -618,7 +618,7 @@ def hien_thi_du_doan_thoi_tiet():
     bang = pd.DataFrame(index=cac_ngay.strftime('%Y-%m-%d'))
     for j, ten in enumerate(ten_cot):
         bang[ten] = Y[:, j].round(1)
-        bang[f'{ten} (khoảng 95%)'] = [f'{a:.1f} đến {b:.1f}' for a, b in zip(thap[:, j], cao[:, j])]
+        bang[f'{ten} (khoảng ước lượng)'] = [f'{a:.1f} đến {b:.1f}' for a, b in zip(thap[:, j], cao[:, j])]
     st.dataframe(bang)
     hien_thi_ham_da_dung(ham_du_doan)
 

@@ -15,7 +15,7 @@
 | MNIST · Huấn luyện | Phân loại chữ số viết tay, 6 giai đoạn: dữ liệu, xử lí, tinh chỉnh tốc độ học, huấn luyện, đánh giá, triển khai |
 | MNIST · Dự đoán ảnh | Tải ảnh chữ số lên, xem dự đoán và từng bước tính (tiền xử lí, chuẩn hoá, qua các lớp, softmax) |
 | Thời tiết · Huấn luyện | Hồi quy nhiều đầu ra (nhiệt độ, lượng mưa, gió) theo ngày trong năm, cũng gồm 6 giai đoạn |
-| Thời tiết · Dự đoán | Chọn ngày trên lịch, xem dự đoán kèm khoảng 95% và so với khí hậu trung bình |
+| Thời tiết · Dự đoán | Chọn ngày trên lịch, xem dự đoán kèm khoảng ước lượng (ở đây là 95%) và so với khí hậu trung bình |
 | Thực nghiệm so sánh | Thư viện tự viết so với scikit-learn và PyTorch: độ hội tụ, độ chính xác, tốc độ, độ nhạy tốc độ học, xuất đồ thị và CSV |
 | Kiểm tra thư viện | Đối chiếu từng hàm tự viết với NumPy, SciPy, scikit-learn, PyTorch về kết quả và tốc độ |
 
